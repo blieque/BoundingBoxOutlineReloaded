@@ -8,26 +8,31 @@ buildscript {
         }
     }
     dependencies {
-        classpath "net.fabricmc:fabric-loom:1.7-SNAPSHOT"
+        classpath "net.fabricmc:fabric-loom:1.19-SNAPSHOT"
     }
 }
 
-apply plugin: 'fabric-loom'
+apply plugin: 'net.fabricmc.fabric-loom-remap'
 apply plugin: 'java'
 apply plugin: 'idea'
 
-group 'com.irtimaled'
-version project.buildVersion + '-' + project.minecraft_version
-archivesBaseName = 'BBOutlineReloaded'
+group = 'com.irtimaled'
+version = project.buildVersion + '-' + project.minecraft_version
+base {
+    archivesName = 'BBOutlineReloaded'
+}
 
-sourceCompatibility = JavaVersion.VERSION_21
-targetCompatibility = JavaVersion.VERSION_21
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
 tasks.withType(JavaCompile).configureEach {
-    // ensure that the encoding is set to UTF-8, no matter what the system default is
-    // this fixes some edge cases with special characters not displaying correctly
-    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-    // If Javadoc is generated, this must be specified in that task too.
+    // Ensure that the encoding is set to UTF-8, no matter what the system
+    // default is. This fixes some edge cases with special characters not
+    // displaying correctly.
+    // See http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
+    // If Javadoc is generated, this must be specified in that task, too.
     it.options.encoding = "UTF-8"
 
     it.options.release = 21
@@ -41,7 +46,7 @@ repositories {
 }
 
 dependencies {
-    //to change the versions see the gradle.properties file
+    // To change versions, see the gradle.properties file.
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -50,7 +55,7 @@ dependencies {
     include modImplementation(fabricApi.module("fabric-key-binding-api-v1", project.fabric_version))
 
     modCompileOnly ("com.terraformersmc:modmenu:${project.modmenu_version}") {
-        transitive(false)
+        transitive = false
     }
 }
 
@@ -74,14 +79,14 @@ java {
 jar {
     manifest {
         attributes([
-                "Main-Class": "com.irtimaled.bbor.Main",
-                "Specification-Title": "bbor",
-                "Specification-Vendor": "Irtimaled",
-                "Specification-Version": "1", // We are version 1 of ourselves
-                "Implementation-Title": project.name,
-                "Implementation-Version": "${version}",
-                "Implementation-Vendor": "Irtimaled",
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+            "Main-Class": "com.irtimaled.bbor.Main",
+            "Specification-Title": "bbor",
+            "Specification-Vendor": "Irtimaled",
+            "Specification-Version": "1", // We are version 1 of ourselves
+            "Implementation-Title": project.name,
+            "Implementation-Version": "${version}",
+            "Implementation-Vendor": "Irtimaled",
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 }
