@@ -79,8 +79,14 @@ class NBTStructureLoader {
     private FeatureUpdater getLegacyStructureDataUtil() {
         if (this.legacyStructureDataUtil == null) {
             Path dataFolder = this.saveHandler.getWorldDirectory(World.OVERWORLD).resolve("data");
-            this.legacyStructureDataUtil = FeatureUpdater.create(dimensionId.getDimensionType(),
-                    new PersistentStateManager(dataFolder.toFile(), MinecraftClient.getInstance().getDataFixer(), MinecraftClient.getInstance().world.getRegistryManager()));
+            this.legacyStructureDataUtil = FeatureUpdater.create(
+                dimensionId.getDimensionType(),
+                new PersistentStateManager(
+                    dataFolder,
+                    MinecraftClient.getInstance().getDataFixer(),
+                    MinecraftClient.getInstance().world.getRegistryManager()
+                )
+            );
         }
         return this.legacyStructureDataUtil;
     }

@@ -10,7 +10,7 @@ public class StructureUtil {
     public static BoundingBoxType registerStructureIfNeeded(String structureId) {
         final String name = "structure:" + structureId;
         if (!BoundingBoxType.isRegistered(name)) {
-            System.out.println("Registering structure: %s".formatted(structureId));
+            System.out.println("BBOR: Registering structure: %s".formatted(structureId));
             final BoundingBoxType boundingBoxType = BoundingBoxType.register(name);
             StructureProcessor.registerSupportedStructure(boundingBoxType);
             BoundingBoxTypeHelper.registerType(boundingBoxType, ConfigManager.structureShouldRender(structureId), ConfigManager.structureColor(structureId));

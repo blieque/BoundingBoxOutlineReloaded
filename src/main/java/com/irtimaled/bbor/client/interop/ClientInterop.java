@@ -21,7 +21,9 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.command.CommandSource;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -29,6 +31,7 @@ import net.minecraft.text.Texts;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class ClientInterop {
     public static void disconnectedFromRemoteServer() {
@@ -46,30 +49,33 @@ public class ClientInterop {
             ClientPlayNetworkHandler connection = MinecraftClient.getInstance().getNetworkHandler();
             if (connection != null) {
                 CommandDispatcher<CommandSource> commandDispatcher = connection.getCommandDispatcher();
-                ServerCommandSource commandSource = MinecraftClient.getInstance().player.getCommandSource();
-                try {
-                    commandDispatcher.execute(message, commandSource);
-                } catch (CommandSyntaxException exception) {
-                    commandSource.sendError(Texts.toText(exception.getRawMessage()));
-                    if (exception.getInput() != null && exception.getCursor() >= 0) {
+                World world = MinecraftClient.getInstance().player.getWorld();
+                if (world instanceof ServerWorld serverWorld) {
+                    ServerCommandSource commandSource = MinecraftClient.getInstance().player.getCommandSource(serverWorld);
+                    try {
+                        commandDispatcher.execute(message, commandSource);
+                    } catch (CommandSyntaxException exception) {
+                        commandSource.sendError(Texts.toText(exception.getRawMessage()));
+                        if (exception.getInput() != null && exception.getCursor() >= 0) {
 
-                        MutableText suggestion = Text.literal("")
-                                .formatted(Formatting.GRAY)
-                                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, message)));
-                        int textLength = Math.min(exception.getInput().length(), exception.getCursor());
-                        if (textLength > 10) {
-                            suggestion.append("...");
+                            MutableText suggestion = Text.literal("")
+                                    .formatted(Formatting.GRAY)
+                                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, message)));
+                            int textLength = Math.min(exception.getInput().length(), exception.getCursor());
+                            if (textLength > 10) {
+                                suggestion.append("...");
+                            }
+
+                            suggestion.append(exception.getInput().substring(Math.max(0, textLength - 10), textLength));
+                            if (textLength < exception.getInput().length()) {
+                                suggestion.append(Text.literal(exception.getInput().substring(textLength))
+                                        .formatted(Formatting.RED, Formatting.UNDERLINE));
+                            }
+
+                            suggestion.append(Text.translatable("command.context.here")
+                                    .formatted(Formatting.RED, Formatting.ITALIC));
+                            commandSource.sendError(suggestion);
                         }
-
-                        suggestion.append(exception.getInput().substring(Math.max(0, textLength - 10), textLength));
-                        if (textLength < exception.getInput().length()) {
-                            suggestion.append(Text.literal(exception.getInput().substring(textLength))
-                                    .formatted(Formatting.RED, Formatting.UNDERLINE));
-                        }
-
-                        suggestion.append(Text.translatable("command.context.here")
-                                .formatted(Formatting.RED, Formatting.ITALIC));
-                        commandSource.sendError(suggestion);
                     }
                 }
             }

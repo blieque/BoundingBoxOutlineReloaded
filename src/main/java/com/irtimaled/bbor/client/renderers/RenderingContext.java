@@ -3,10 +3,12 @@ package com.irtimaled.bbor.client.renderers;
 import com.irtimaled.bbor.client.Camera;
 import com.irtimaled.bbor.client.models.Point;
 import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.client.gl.VertexBuffer;
+import net.minecraft.client.gl.GlUsage;
+import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.BufferAllocator;
@@ -14,8 +16,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Box;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
@@ -33,11 +33,11 @@ public class RenderingContext {
     private BufferBuilder lineBufferBuilder;
 
     private boolean isFreshBuffers = true;
-    private VertexBuffer quadBufferNonMaskedUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+    private VertexBuffer quadBufferNonMaskedUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
     private boolean quadBufferNonMaskedUploadedEmpty = true;
-    private VertexBuffer quadBufferMaskedUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+    private VertexBuffer quadBufferMaskedUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
     private boolean quadBufferMaskedUploadedEmpty = true;
-    private VertexBuffer lineBufferUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+    private VertexBuffer lineBufferUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
     private boolean lineBufferUploadedEmpty = true;
 
     private long quadNonMaskedCount;
@@ -72,9 +72,9 @@ public class RenderingContext {
             this.lineBufferUploaded.close();
             this.quadBufferMaskedUploaded.close();
             this.quadBufferNonMaskedUploaded.close();
-            this.lineBufferUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
-            this.quadBufferMaskedUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
-            this.quadBufferNonMaskedUploaded = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+            this.lineBufferUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
+            this.quadBufferMaskedUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
+            this.quadBufferNonMaskedUploaded = new VertexBuffer(GlUsage.DYNAMIC_WRITE);
         }
     }
 
@@ -254,21 +254,40 @@ public class RenderingContext {
         long startTime = System.nanoTime();
 
         final MatrixStack.Entry top = stack.peek();
+        System.out.println("BBOR: doDrawing()");
 
         RenderSystem.depthMask(true);
         if (!lineBufferUploadedEmpty) {
             lineBufferUploaded.bind();
-            lineBufferUploaded.draw(top.getPositionMatrix(), RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorProgram());
+            // MAYBE
+            RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+            lineBufferUploaded.draw(
+                top.getPositionMatrix(),
+                RenderSystem.getProjectionMatrix(),
+                null
+            );
         }
         if (!quadBufferMaskedUploadedEmpty) {
             quadBufferMaskedUploaded.bind();
-            quadBufferMaskedUploaded.draw(top.getPositionMatrix(), RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorProgram());
+            // MAYBE
+            RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+            quadBufferMaskedUploaded.draw(
+                top.getPositionMatrix(),
+                RenderSystem.getProjectionMatrix(),
+                null
+            );
         }
 
         RenderSystem.depthMask(false);
         if (!quadBufferNonMaskedUploadedEmpty) {
             quadBufferNonMaskedUploaded.bind();
-            quadBufferNonMaskedUploaded.draw(top.getPositionMatrix(), RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorProgram());
+            // MAYBE
+            RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+            quadBufferNonMaskedUploaded.draw(
+                top.getPositionMatrix(),
+                RenderSystem.getProjectionMatrix(),
+                null
+            );
         }
 
         VertexBuffer.unbind();

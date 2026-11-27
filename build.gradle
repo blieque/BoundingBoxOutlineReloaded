@@ -60,7 +60,7 @@ dependencies {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/bbor.accesswidener")
+    accessWidenerPath = file("src/main/resources/bbor.classtweaker")
 }
 
 processResources {

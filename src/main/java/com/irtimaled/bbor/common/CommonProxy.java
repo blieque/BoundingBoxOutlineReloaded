@@ -47,7 +47,7 @@ public class CommonProxy {
         EventBus.subscribe(PlayerSubscribed.class, this::onPlayerSubscribed);
         EventBus.subscribe(ServerTick.class, e -> serverTick());
         EventBus.subscribe(DataPackReloaded.class, e -> dataPackReloaded());
-        CompletableFuture.runAsync(RegistryUtil::init).thenRun(() -> System.out.println("BBOR Dynamic Registry loaded"));
+        CompletableFuture.runAsync(RegistryUtil::init).thenRun(() -> System.out.println("BBOR: Dynamic Registry loaded"));
     }
 
     protected void setSeed(long seed) {
