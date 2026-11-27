@@ -5,25 +5,21 @@ import com.irtimaled.bbor.client.renderers.Renderer;
 import com.irtimaled.bbor.common.MathHelper;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgramKeys;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.TabButtonWidget;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.CoreShaders;
+import net.minecraft.resources.ResourceLocation;
 
 public class ControlList implements IControlSet {
-    private static final Identifier OPTIONS_BACKGROUND_TEXTURE = Identifier.tryParse("bbor:textures/gui/options_background.png");
+    private static final ResourceLocation OPTIONS_BACKGROUND_TEXTURE = ResourceLocation.tryParse("bbor:textures/gui/options_background.png");
 
     public static final int CONTROLS_WIDTH = 310;
     protected static final int PADDING = 8;
@@ -177,12 +173,12 @@ public class ControlList implements IControlSet {
         return true;
     }
 
-    public void render(DrawContext ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
         this.amountScrolled = MathHelper.clamp(this.amountScrolled, 0.0D, this.getMaxScroll());
 
         int listTop = this.top + PADDING - (int) this.amountScrolled;
 
-        Screen.renderBackgroundTexture(ctx, MinecraftClient.getInstance().world != null ? Screen.INWORLD_MENU_BACKGROUND_TEXTURE : Screen.MENU_BACKGROUND_TEXTURE, 0, top, 0.0F, 0.0F, width, height);
+        Screen.renderMenuBackgroundTexture(ctx, Minecraft.getInstance().level != null ? Screen.INWORLD_MENU_BACKGROUND : Screen.MENU_BACKGROUND, 0, top, 0.0F, 0.0F, width, height);
         drawEntries(ctx, mouseX, mouseY, listTop);
 
         RenderHelper.enableDepthTest();
@@ -208,7 +204,7 @@ public class ControlList implements IControlSet {
         RenderHelper.disableBlend();
     }
 
-    private void drawEntries(DrawContext ctx, int mouseX, int mouseY, int top) {
+    private void drawEntries(GuiGraphics ctx, int mouseX, int mouseY, int top) {
         for (ControlListEntry entry : this.entries) {
             if (!entry.isVisible()) continue;
 
@@ -226,33 +222,33 @@ public class ControlList implements IControlSet {
         }
     }
 
-    protected void drawEntry(DrawContext ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
+    protected void drawEntry(GuiGraphics ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
         entry.render(ctx, mouseX, mouseY);
     }
 
     private void overlayBackground(int top, int bottom) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        Tesselator tessellator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_TEX_COLOR);
         RenderSystem.setShaderTexture(0, OPTIONS_BACKGROUND_TEXTURE);
 
         bufferBuilder
-                .vertex(0, bottom, -100.0F)
-                .texture(0.0F, (float) bottom / 32.0F)
-                .color(64, 64, 64, 255);
+                .addVertex(0, bottom, -100.0F)
+                .setUv(0.0F, (float) bottom / 32.0F)
+                .setColor(64, 64, 64, 255);
         bufferBuilder
-                .vertex(this.width, bottom, -100.0F)
-                .texture((float) this.width / 32.0F, (float) bottom / 32.0F)
-                .color(64, 64, 64, 255);
+                .addVertex(this.width, bottom, -100.0F)
+                .setUv((float) this.width / 32.0F, (float) bottom / 32.0F)
+                .setColor(64, 64, 64, 255);
         bufferBuilder
-                .vertex(this.width, top, -100.0F)
-                .texture((float) this.width / 32.0F, (float) top / 32.0F)
-                .color(64, 64, 64, 255);
+                .addVertex(this.width, top, -100.0F)
+                .setUv((float) this.width / 32.0F, (float) top / 32.0F)
+                .setColor(64, 64, 64, 255);
         bufferBuilder
-                .vertex(0, top, -100.0F)
-                .texture(0.0f, (float) top / 32.0F)
-                .color(64, 64, 64, 255);
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+                .addVertex(0, top, -100.0F)
+                .setUv(0.0f, (float) top / 32.0F)
+                .setColor(64, 64, 64, 255);
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
     }
 
     private void drawScrollBar(int maxScroll) {
@@ -262,50 +258,50 @@ public class ControlList implements IControlSet {
             scrollBarTop = this.top;
         }
 
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        Tesselator tessellator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         RenderHelper.disableTexture();
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
 
-        bufferBuilder.vertex(this.scrollBarLeft, this.bottom, 0.0F).color(0, 0, 0, 255);
-        bufferBuilder.vertex(this.width, this.bottom, 0.0F).color(0, 0, 0, 255);
-        bufferBuilder.vertex(this.width, this.top, 0.0F).color(0, 0, 0, 255);
-        bufferBuilder.vertex(this.scrollBarLeft, this.top, 0.0F).color(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, this.bottom, 0.0F).setColor(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.width, this.bottom, 0.0F).setColor(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.width, this.top, 0.0F).setColor(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, this.top, 0.0F).setColor(0, 0, 0, 255);
 
-        bufferBuilder.vertex(this.scrollBarLeft, scrollBarTop + scrollBarHeight, 0.0F).color(128, 128, 128, 255);
-        bufferBuilder.vertex(this.width, scrollBarTop + scrollBarHeight, 0.0F).color(128, 128, 128, 255);
-        bufferBuilder.vertex(this.width, scrollBarTop, 0.0F).color(128, 128, 128, 255);
-        bufferBuilder.vertex(this.scrollBarLeft, scrollBarTop, 0.0F).color(128, 128, 128, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, scrollBarTop + scrollBarHeight, 0.0F).setColor(128, 128, 128, 255);
+        bufferBuilder.addVertex(this.width, scrollBarTop + scrollBarHeight, 0.0F).setColor(128, 128, 128, 255);
+        bufferBuilder.addVertex(this.width, scrollBarTop, 0.0F).setColor(128, 128, 128, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, scrollBarTop, 0.0F).setColor(128, 128, 128, 255);
 
-        bufferBuilder.vertex(this.scrollBarLeft, scrollBarTop + scrollBarHeight - 1, 0.0F).color(192, 192, 192, 255);
-        bufferBuilder.vertex(this.width - 1, scrollBarTop + scrollBarHeight - 1, 0.0F).color(192, 192, 192, 255);
-        bufferBuilder.vertex(this.width - 1, scrollBarTop, 0.0F).color(192, 192, 192, 255);
-        bufferBuilder.vertex(this.scrollBarLeft, scrollBarTop, 0.0F).color(192, 192, 192, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, scrollBarTop + scrollBarHeight - 1, 0.0F).setColor(192, 192, 192, 255);
+        bufferBuilder.addVertex(this.width - 1, scrollBarTop + scrollBarHeight - 1, 0.0F).setColor(192, 192, 192, 255);
+        bufferBuilder.addVertex(this.width - 1, scrollBarTop, 0.0F).setColor(192, 192, 192, 255);
+        bufferBuilder.addVertex(this.scrollBarLeft, scrollBarTop, 0.0F).setColor(192, 192, 192, 255);
 
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         RenderHelper.enableTexture();
     }
 
     private void drawOverlayShadows() {
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_TEX_COLOR);
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE);
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
         RenderHelper.disableTexture();
-        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+        Tesselator tessellator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-        bufferBuilder.vertex(0, this.top + 4, 0.0F).color(0, 0, 0, 0);
-        bufferBuilder.vertex(this.width, this.top + 4, 0.0F).color(0, 0, 0, 0);
-        bufferBuilder.vertex(this.width, this.top, 0.0F).color(0, 0, 0, 255);
-        bufferBuilder.vertex(0, this.top, 0.0F).color(0, 0, 0, 255);
+        bufferBuilder.addVertex(0, this.top + 4, 0.0F).setColor(0, 0, 0, 0);
+        bufferBuilder.addVertex(this.width, this.top + 4, 0.0F).setColor(0, 0, 0, 0);
+        bufferBuilder.addVertex(this.width, this.top, 0.0F).setColor(0, 0, 0, 255);
+        bufferBuilder.addVertex(0, this.top, 0.0F).setColor(0, 0, 0, 255);
 
-        bufferBuilder.vertex(this.width, this.bottom - 4, 0.0F).color(0, 0, 0, 0);
-        bufferBuilder.vertex(0, this.bottom - 4, 0.0F).color(0, 0, 0, 0);
-        bufferBuilder.vertex(0, this.bottom, 0.0F).color(0, 0, 0, 255);
-        bufferBuilder.vertex(this.width, this.bottom, 0.0F).color(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.width, this.bottom - 4, 0.0F).setColor(0, 0, 0, 0);
+        bufferBuilder.addVertex(0, this.bottom - 4, 0.0F).setColor(0, 0, 0, 0);
+        bufferBuilder.addVertex(0, this.bottom, 0.0F).setColor(0, 0, 0, 255);
+        bufferBuilder.addVertex(this.width, this.bottom, 0.0F).setColor(0, 0, 0, 255);
 
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         RenderHelper.enableTexture();
         RenderSystem.disableBlend();
     }

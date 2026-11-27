@@ -7,11 +7,10 @@ import com.irtimaled.bbor.common.BoundingBoxCache;
 import com.irtimaled.bbor.common.BoundingBoxType;
 import com.irtimaled.bbor.common.StructureProcessor;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.resource.language.I18n;
-
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
@@ -36,15 +35,15 @@ public class SettingsScreen extends ListScreen {
 
     @Override
     protected ControlList buildList(int top, int bottom) {
-        String version = SharedConstants.getGameVersion().getName();
+        String version = SharedConstants.getCurrentVersion().getName();
         ControlList controlList = new ControlList(this.width, this.height, top, bottom);
 
         controlList
                 .section(null,
-                        width -> new BoolButton(width, I18n.translate("bbor.options.active"), this.client.world != null) {
+                        width -> new BoolButton(width, I18n.get("bbor.options.active"), this.minecraft.level != null) {
                             @Override
-                            protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-                                this.appendDefaultNarrations(builder);
+                            protected void updateWidgetNarration(NarrationElementOutput builder) {
+                                this.defaultButtonNarrationText(builder);
                             }
 
                             @Override
@@ -57,55 +56,55 @@ public class SettingsScreen extends ListScreen {
                                 return ClientRenderer.getActive();
                             }
                         },
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.options.outerBoxOnly"), ConfigManager.outerBoxesOnly),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.options.fill"), ConfigManager.fill),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.options.asyncBuilding"), ConfigManager.asyncBuilding),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.options.outerBoxOnly"), ConfigManager.outerBoxesOnly),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.options.fill"), ConfigManager.fill),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.options.asyncBuilding"), ConfigManager.asyncBuilding),
                         width -> (new IntSettingSlider(width, 0, 2, "bbor.options.fastRender", ConfigManager.fastRender) {
                             @Override
-                            public void render(DrawContext ctx, int mouseX, int mouseY) {
+                            public void render(GuiGraphics ctx, int mouseX, int mouseY) {
                                 this.active = !ConfigManager.asyncBuilding.get();
                                 super.render(ctx, mouseX, mouseY);
                             }
                         })
-                                .addDisplayValue(0, I18n.translate("bbor.options.fastRender.0"))
-                                .addDisplayValue(1, I18n.translate("bbor.options.fastRender.1"))
-                                .addDisplayValue(2, I18n.translate("bbor.options.fastRender.2")),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.options.showSettingsButton"), ConfigManager.showSettingsButton))
-                .section(I18n.translate("bbor.render.received_types"),
+                                .addDisplayValue(0, I18n.get("bbor.options.fastRender.0"))
+                                .addDisplayValue(1, I18n.get("bbor.options.fastRender.1"))
+                                .addDisplayValue(2, I18n.get("bbor.options.fastRender.2")),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.options.showSettingsButton"), ConfigManager.showSettingsButton))
+                .section(I18n.get("bbor.render.received_types"),
                         generateTypeControls())
-                .section(I18n.translate("bbor.features.spawnChunks"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.spawnChunks"), BoundingBoxType.WorldSpawn),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.lazyChunks"), BoundingBoxType.LazySpawnChunks),
+                .section(I18n.get("bbor.features.spawnChunks"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.spawnChunks"), BoundingBoxType.WorldSpawn),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.lazyChunks"), BoundingBoxType.LazySpawnChunks),
                         width -> new MaxYSettingSlider(width, 39, ConfigManager.worldSpawnMaxY))
-                .section(I18n.translate("bbor.features.slimeChunks"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.slimeChunks"), BoundingBoxType.SlimeChunks),
+                .section(I18n.get("bbor.features.slimeChunks"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.slimeChunks"), BoundingBoxType.SlimeChunks),
                         width -> new MaxYSettingSlider(width, 39, ConfigManager.slimeChunkMaxY))
-                .section(I18n.translate("bbor.features.biomeBorders"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.biomeBorders"), BoundingBoxType.BiomeBorder),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.renderOnlyCurrentBiome"), ConfigManager.renderOnlyCurrentBiome),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.drawBiomeBorderOutline"), ConfigManager.drawBiomeBorderOutline),
+                .section(I18n.get("bbor.features.biomeBorders"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.biomeBorders"), BoundingBoxType.BiomeBorder),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.renderOnlyCurrentBiome"), ConfigManager.renderOnlyCurrentBiome),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.drawBiomeBorderOutline"), ConfigManager.drawBiomeBorderOutline),
                         width -> new IntSettingSlider(width, 1, ClientInterop.getRenderDistanceChunks(), "bbor.options.distance", ConfigManager.biomeBordersRenderDistance))
-                .section(I18n.translate("bbor.features.flowerForests"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.flowerForests"), BoundingBoxType.FlowerForest),
+                .section(I18n.get("bbor.features.flowerForests"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.flowerForests"), BoundingBoxType.FlowerForest),
                         width -> new IntSettingSlider(width, 1, ClientInterop.getRenderDistanceChunks(), "bbor.options.distance", ConfigManager.flowerForestsRenderDistance))
-                .section(I18n.translate("bbor.features.bedrockCeilingBlocks"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.bedrockCeilingBlocks"), BoundingBoxType.BedrockCeiling))
-                .section(I18n.translate("bbor.features.mobSpawners"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.mobSpawners"), BoundingBoxType.MobSpawner),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.mobSpawners.spawnArea"), ConfigManager.renderMobSpawnerSpawnArea),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.mobSpawners.activationLines"), ConfigManager.renderMobSpawnerActivationLines))
-                .section(I18n.translate("bbor.sections.beaconsAndConduits"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.beacons"), BoundingBoxType.Beacon),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.conduits"), BoundingBoxType.Conduit),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.conduits.mobHarmArea"), ConfigManager.renderConduitMobHarmArea))
-                .section(I18n.translate("bbor.features.spawnableBlocks"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.spawnableBlocks"), BoundingBoxType.SpawnableBlocks),
+                .section(I18n.get("bbor.features.bedrockCeilingBlocks"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.bedrockCeilingBlocks"), BoundingBoxType.BedrockCeiling))
+                .section(I18n.get("bbor.features.mobSpawners"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.mobSpawners"), BoundingBoxType.MobSpawner),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.mobSpawners.spawnArea"), ConfigManager.renderMobSpawnerSpawnArea),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.mobSpawners.activationLines"), ConfigManager.renderMobSpawnerActivationLines))
+                .section(I18n.get("bbor.sections.beaconsAndConduits"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.beacons"), BoundingBoxType.Beacon),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.conduits"), BoundingBoxType.Conduit),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.conduits.mobHarmArea"), ConfigManager.renderConduitMobHarmArea))
+                .section(I18n.get("bbor.features.spawnableBlocks"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.spawnableBlocks"), BoundingBoxType.SpawnableBlocks),
                         width -> new IntSettingSlider(width, 1, ClientInterop.getRenderDistanceChunks(), "bbor.options.distance.xz", ConfigManager.spawnableBlocksRenderDistance),
                         width -> new SafeLightSettingsSlider(width, ConfigManager.spawnableBlocksSafeLight))
-                .section(I18n.translate("bbor.features.spawningSpheres"),
-                        width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.features.spawningSpheres"), BoundingBoxType.AFKSphere),
-                        width -> new BoolSettingButton(width, I18n.translate("bbor.features.spawnableBlocks"), ConfigManager.renderAFKSpawnableBlocks))
-                .section(I18n.translate("bbor.tabs.structures"), 2,
+                .section(I18n.get("bbor.features.spawningSpheres"),
+                        width -> new BoundingBoxTypeButton(width, I18n.get("bbor.features.spawningSpheres"), BoundingBoxType.AFKSphere),
+                        width -> new BoolSettingButton(width, I18n.get("bbor.features.spawnableBlocks"), ConfigManager.renderAFKSpawnableBlocks))
+                .section(I18n.get("bbor.tabs.structures"), 2,
                         generateStructureControls());
         return controlList;
     }
@@ -113,18 +112,18 @@ public class SettingsScreen extends ListScreen {
     private CreateControl[] generateStructureControls() {
         return StructureProcessor.supportedStructureIds
                 .stream()
-                .map(key -> (CreateControl) (width -> new BoundingBoxTypeButton(width, I18n.translate("bbor.structures." + key.replaceAll(":", ".")), BoundingBoxType.getByNameHash(("structure:" + key).hashCode()))))
+                .map(key -> (CreateControl) (width -> new BoundingBoxTypeButton(width, I18n.get("bbor.structures." + key.replaceAll(":", ".")), BoundingBoxType.getByNameHash(("structure:" + key).hashCode()))))
                 .distinct()
                 .toArray(CreateControl[]::new);
     }
 
     private CreateControl[] generateTypeControls() {
         return Stream.concat(
-                        Stream.of((CreateControl) (width -> new BoolSettingButton(width, I18n.translate("bbor.render.received_types.auto"), ConfigManager.autoSelectReceivedType))),
+                        Stream.of((CreateControl) (width -> new BoolSettingButton(width, I18n.get("bbor.render.received_types.auto"), ConfigManager.autoSelectReceivedType))),
                         Arrays.stream(BoundingBoxCache.Type.values())
-                                .map(type -> (CreateControl) (width -> new BoolSettingButton(width, I18n.translate("bbor.render.received_types.%s".formatted(type.name().toLowerCase())), ConfigManager.receivedTypeShouldRender(type)) {
+                                .map(type -> (CreateControl) (width -> new BoolSettingButton(width, I18n.get("bbor.render.received_types.%s".formatted(type.name().toLowerCase())), ConfigManager.receivedTypeShouldRender(type)) {
                                     @Override
-                                    public void render(DrawContext ctx, int mouseX, int mouseY) {
+                                    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
                                         this.active = !ConfigManager.autoSelectReceivedType.get();
                                         super.render(ctx, mouseX, mouseY);
                                     }

@@ -18,36 +18,35 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.util.math.Direction;
-
 import java.util.Comparator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
 
 public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiomeBorder>, ICachingProvider {
 
-    private static final ObjectLinkedOpenHashSet<ChunkSectionPos> queuedUpdateChunks = new ObjectLinkedOpenHashSet<>();
+    private static final ObjectLinkedOpenHashSet<SectionPos> queuedUpdateChunks = new ObjectLinkedOpenHashSet<>();
 
     public static boolean runQueuedTasks() {
         while (true) {
-            final ChunkSectionPos sectionPos;
+            final SectionPos sectionPos;
             synchronized (queuedUpdateChunks) {
                 if (queuedUpdateChunks.isEmpty()) return false;
                 sectionPos = queuedUpdateChunks.removeFirst();
             }
             if (sectionPos == null) break;
 
-            final ClientWorld world = MinecraftClient.getInstance().world;
-            ChunkPos pos = sectionPos.toChunkPos();
+            final ClientLevel world = Minecraft.getInstance().level;
+            ChunkPos pos = sectionPos.chunk();
 
-            if (!world.isChunkLoaded(pos.x, pos.z) ||
-                    !world.isChunkLoaded(pos.x - 1, pos.z) ||
-                    !world.isChunkLoaded(pos.x + 1, pos.z) ||
-                    !world.isChunkLoaded(pos.x, pos.z - 1) ||
-                    !world.isChunkLoaded(pos.x, pos.z + 1)) {
+            if (!world.hasChunk(pos.x, pos.z) ||
+                    !world.hasChunk(pos.x - 1, pos.z) ||
+                    !world.hasChunk(pos.x + 1, pos.z) ||
+                    !world.hasChunk(pos.x, pos.z - 1) ||
+                    !world.hasChunk(pos.x, pos.z + 1)) {
                 continue;
             }
 
@@ -55,14 +54,14 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
             final BiomeBorderChunkSection chunk = chunks.get(key);
             if (chunk == null) {
                 try {
-                    chunks.put(key, new BiomeBorderChunkSection(sectionPos.getSectionX(), sectionPos.getSectionY(), sectionPos.getSectionZ()));
+                    chunks.put(key, new BiomeBorderChunkSection(sectionPos.x(), sectionPos.y(), sectionPos.z()));
                 } catch (IllegalStateException e) {
                     if (e.getMessage().equals("Chunk not loaded")) continue;
                     else throw new RuntimeException(e);
                 }
                 hasUpdate = true;
             } else {
-                chunk.findBoxesFromBlockState(sectionPos.getMinX(), sectionPos.getMinY(), sectionPos.getMinZ());
+                chunk.findBoxesFromBlockState(sectionPos.minBlockX(), sectionPos.minBlockY(), sectionPos.minBlockZ());
             }
             break;
         }
@@ -71,7 +70,7 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
 
     private static final Long2ObjectMap<BiomeBorderChunkSection> chunks = Long2ObjectMaps.synchronize(new Long2ObjectLinkedOpenHashMap<>());
 
-    public static void refreshIfNeeded(ChunkSectionPos pos) {
+    public static void refreshIfNeeded(SectionPos pos) {
         if (pos == null) return;
         synchronized (queuedUpdateChunks) {
             if (chunks.containsKey(pos.asLong())) {
@@ -89,9 +88,9 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
         private final BoundingBoxBiomeBorder[] boxes = new BoundingBoxBiomeBorder[16 * 16 * 16];
 
         public BiomeBorderChunkSection(int chunkX, int sectionY, int chunkZ) {
-            int chunkStartX = ChunkSectionPos.getBlockCoord(chunkX);
-            int chunkStartY = ChunkSectionPos.getBlockCoord(sectionY);
-            int chunkStartZ = ChunkSectionPos.getBlockCoord(chunkZ);
+            int chunkStartX = SectionPos.sectionToBlockCoord(chunkX);
+            int chunkStartY = SectionPos.sectionToBlockCoord(sectionY);
+            int chunkStartZ = SectionPos.sectionToBlockCoord(chunkZ);
 
             findBoxesFromBlockState(chunkStartX, chunkStartY, chunkStartZ);
         }
@@ -146,11 +145,11 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
 //            queuedUpdateChunks.add(new ChunkPos(event.x(), event.z() - 1));
 //        });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            final ClientWorld world = MinecraftClient.getInstance().world;
+            final ClientLevel world = Minecraft.getInstance().level;
             synchronized (queuedUpdateChunks) {
-                for (int y = world.getBottomSectionCoord(); y < world.getTopSectionCoord(); y++) {
-                    queuedUpdateChunks.remove(ChunkSectionPos.from(event.x(), y, event.z()));
-                    chunks.remove(ChunkSectionPos.asLong(event.x(), y, event.z()));
+                for (int y = world.getMinSectionY(); y < world.getMaxSectionY(); y++) {
+                    queuedUpdateChunks.remove(SectionPos.of(event.x(), y, event.z()));
+                    chunks.remove(SectionPos.asLong(event.x(), y, event.z()));
                 }
             }
         });
@@ -213,21 +212,21 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
         final int x = (int) Player.getX();
         final int y = (int) Player.getY();
         final int z = (int) Player.getZ();
-        int playerChunkX = ChunkSectionPos.getSectionCoord(x);
-        int playerChunkY = ChunkSectionPos.getSectionCoord(y);
-        int playerChunkZ = ChunkSectionPos.getSectionCoord(z);
-        long currentSectionPos = ChunkSectionPos.asLong(playerChunkX, playerChunkY, playerChunkZ);
+        int playerChunkX = SectionPos.blockToSectionCoord(x);
+        int playerChunkY = SectionPos.blockToSectionCoord(y);
+        int playerChunkZ = SectionPos.blockToSectionCoord(z);
+        long currentSectionPos = SectionPos.asLong(playerChunkX, playerChunkY, playerChunkZ);
 
         used = true;
 
-        ObjectArrayList<ChunkSectionPos> pendingPoses = new ObjectArrayList<>();
+        ObjectArrayList<SectionPos> pendingPoses = new ObjectArrayList<>();
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkY = playerChunkY - renderDistanceChunks; chunkY <= playerChunkY + renderDistanceChunks; chunkY++) {
                 for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                    long key = ChunkSectionPos.asLong(chunkX, chunkY, chunkZ);
+                    long key = SectionPos.asLong(chunkX, chunkY, chunkZ);
                     BiomeBorderChunkSection chunk = chunks.get(key);
                     if (chunk == null) {
-                        final ChunkSectionPos pos = ChunkSectionPos.from(chunkX, chunkY, chunkZ);
+                        final SectionPos pos = SectionPos.of(chunkX, chunkY, chunkZ);
                         boolean alreadyQueued;
                         synchronized (queuedUpdateChunks) {
                             alreadyQueued = queuedUpdateChunks.contains(pos);
@@ -238,8 +237,8 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
             }
         }
         if (!pendingPoses.isEmpty()) {
-            ChunkSectionPos currentSectionPosObj = ChunkSectionPos.from(playerChunkX, playerChunkY, playerChunkZ);
-            pendingPoses.unstableSort(Comparator.comparingInt(value -> value.getManhattanDistance(currentSectionPosObj)));
+            SectionPos currentSectionPosObj = SectionPos.of(playerChunkX, playerChunkY, playerChunkZ);
+            pendingPoses.unstableSort(Comparator.comparingInt(value -> value.distManhattan(currentSectionPosObj)));
             synchronized (queuedUpdateChunks) {
                 queuedUpdateChunks.addAll(pendingPoses);
             }
@@ -265,18 +264,18 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
                 bfsSearchedPos.add(BlockPos.asLong(x, y, z));
                 while (!bfsQueue.isEmpty()) {
                     long pos = bfsQueue.dequeueLong();
-                    int blockX = BlockPos.unpackLongX(pos);
-                    int blockY = BlockPos.unpackLongY(pos);
-                    int blockZ = BlockPos.unpackLongZ(pos);
+                    int blockX = BlockPos.getX(pos);
+                    int blockY = BlockPos.getY(pos);
+                    int blockZ = BlockPos.getZ(pos);
 
-                    final int chunkX = ChunkSectionPos.getSectionCoord(blockX);
-                    final int chunkY = ChunkSectionPos.getSectionCoord(blockY);
-                    final int chunkZ = ChunkSectionPos.getSectionCoord(blockZ);
+                    final int chunkX = SectionPos.blockToSectionCoord(blockX);
+                    final int chunkY = SectionPos.blockToSectionCoord(blockY);
+                    final int chunkZ = SectionPos.blockToSectionCoord(blockZ);
                     if (Math.abs(chunkX - playerChunkX) > renderDistanceChunks || Math.abs(chunkY - playerChunkY) > renderDistanceChunks || Math.abs(chunkZ - playerChunkZ) > renderDistanceChunks) {
                         continue;
                     }
 
-                    long key = ChunkSectionPos.asLong(chunkX, chunkY, chunkZ);
+                    long key = SectionPos.asLong(chunkX, chunkY, chunkZ);
                     BiomeBorderChunkSection chunk = chunks.get(key);
                     if (chunk == null) continue;
                     final BoundingBoxBiomeBorder box = chunk.boxes[BiomeBorderChunkSection.getIndex(blockX, blockY, blockZ)];
@@ -297,9 +296,9 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
                     }
 
                     for (Direction direction : allowedDirections) {
-                        int neighborX = blockX + direction.getOffsetX();
-                        int neighborY = blockY + direction.getOffsetY();
-                        int neighborZ = blockZ + direction.getOffsetZ();
+                        int neighborX = blockX + direction.getStepX();
+                        int neighborY = blockY + direction.getStepY();
+                        int neighborZ = blockZ + direction.getStepZ();
                         long neighborPos = BlockPos.asLong(neighborX, neighborY, neighborZ);
                         if (!bfsSearchedPos.contains(neighborPos)) {
                             bfsSearchedPos.add(neighborPos);
@@ -314,7 +313,7 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
                 for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
                     for (int chunkY = playerChunkY - renderDistanceChunks; chunkY <= playerChunkY + renderDistanceChunks; chunkY++) {
                         for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                            long key = ChunkSectionPos.asLong(chunkX, chunkY, chunkZ);
+                            long key = SectionPos.asLong(chunkX, chunkY, chunkZ);
                             BiomeBorderChunkSection chunk = chunks.get(key);
                             if (chunk == null) continue;
                             for (BoundingBoxBiomeBorder box : chunk.getBlocks()) {

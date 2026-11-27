@@ -24,13 +24,12 @@ import com.irtimaled.bbor.common.MathHelper;
 import com.irtimaled.bbor.common.TypeHelper;
 import com.irtimaled.bbor.common.models.AbstractBoundingBox;
 import com.irtimaled.bbor.common.models.DimensionId;
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.util.math.MatrixStack;
-
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -102,7 +101,7 @@ public class ClientRenderer {
         return boundingBox.intersectsBounds(minX, minZ, maxX, maxZ);
     }
 
-    public static void render(MatrixStack matrixStack, DimensionId dimensionId) {
+    public static void render(PoseStack matrixStack, DimensionId dimensionId) {
         AsyncRenderer.render(matrixStack, dimensionId);
     }
 

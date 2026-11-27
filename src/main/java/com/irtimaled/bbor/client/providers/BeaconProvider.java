@@ -13,10 +13,10 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class BeaconProvider implements IBoundingBoxProvider<BoundingBoxBeacon> {
 
@@ -31,7 +31,7 @@ public class BeaconProvider implements IBoundingBoxProvider<BoundingBoxBeacon> {
             updateOrCreateBeacon(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.toLong(ChunkSectionPos.getSectionCoord(event.x()), ChunkSectionPos.getSectionCoord(event.z())));
+            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -43,9 +43,9 @@ public class BeaconProvider implements IBoundingBoxProvider<BoundingBoxBeacon> {
     public static void updateOrCreateBeacon(BlockEntity blockEntity) {
         if (blockEntity instanceof BeaconBlockEntity beacon) {
             int levels = ((IBeaconBlockEntity) beacon).getLevel1();
-            final long key = ChunkPos.toLong(blockEntity.getPos());
+            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
             if (boxes.containsKey(key) && boxes.get(key).getLevel() == levels) return;
-            Coords coords = new Coords(beacon.getPos());
+            Coords coords = new Coords(beacon.getBlockPos());
             boxes.put(key, BoundingBoxBeacon.from(coords, levels));
             updateCopy();
         }

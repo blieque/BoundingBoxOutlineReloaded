@@ -1,7 +1,7 @@
 package com.irtimaled.bbor.mixin.access;
 
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.SpawnSettings;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface IBiome {
 
     @Accessor
-    SpawnSettings getSpawnSettings();
+    MobSpawnSettings getMobSettings();
 
 }

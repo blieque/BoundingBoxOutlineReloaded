@@ -2,20 +2,20 @@ package com.irtimaled.bbor.mixin.network.common.s2c;
 
 import com.irtimaled.bbor.client.interop.ClientInterop;
 import com.irtimaled.bbor.common.TypeHelper;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.s2c.play.CommandTreeS2CPacket;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(CommandTreeS2CPacket.class)
+@Mixin(ClientboundCommandsPacket.class)
 public class MixinSCommandListPacket {
-    @Inject(method = "apply", at = @At("RETURN"))
-    private void processPacket(ClientPlayPacketListener netHandlerPlayClient, CallbackInfo ci) {
-        TypeHelper.doIfType(netHandlerPlayClient, ClientPlayNetworkHandler.class, handler ->
-                ClientInterop.registerClientCommands(handler.getCommandDispatcher())
+    @Inject(method = "handle", at = @At("RETURN"))
+    private void processPacket(ClientGamePacketListener netHandlerPlayClient, CallbackInfo ci) {
+        TypeHelper.doIfType(netHandlerPlayClient, ClientPacketListener.class, handler ->
+                ClientInterop.registerClientCommands(handler.getCommands())
         );
     }
 }

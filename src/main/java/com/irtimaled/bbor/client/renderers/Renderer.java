@@ -1,51 +1,50 @@
 package com.irtimaled.bbor.client.renderers;
 
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.util.math.MatrixStack;
-
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.awt.*;
 
 @Deprecated
 public class Renderer {
-    private final VertexFormat.DrawMode glMode;
+    private final VertexFormat.Mode glMode;
 
     static Renderer startLines() {
-        return new Renderer(VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR);
+        return new Renderer(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR);
     }
 
     static Renderer startLineLoop() {
-        return new Renderer(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION_COLOR);
+        return new Renderer(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
     }
 
     public static Renderer startQuads() {
-        return new Renderer(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        return new Renderer(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
     }
 
     public static Renderer startTextured() {
-        return new Renderer(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        return new Renderer(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }
 
-    private static final Tessellator tessellator = Tessellator.getInstance();
+    private static final Tesselator tessellator = Tesselator.getInstance();
     private static BufferBuilder bufferBuilder = null;
 
     private int red;
     private int green;
     private int blue;
     private int alpha;
-    private MatrixStack matrixStack;
+    private PoseStack matrixStack;
 
-    private Renderer(VertexFormat.DrawMode glMode, VertexFormat vertexFormat) {
+    private Renderer(VertexFormat.Mode glMode, VertexFormat vertexFormat) {
         bufferBuilder = tessellator.begin(glMode, vertexFormat);
         this.glMode = glMode;
     }
 
-    public Renderer setMatrixStack(MatrixStack stack) {
+    public Renderer setMatrixStack(PoseStack stack) {
         this.matrixStack = stack;
-        matrixStack.push();
+        matrixStack.pushPose();
         return this;
     }
 
@@ -79,11 +78,11 @@ public class Renderer {
     }
 
     public Renderer addPoint(double x, double y, double z) {
-        matrixStack.push();
+        matrixStack.pushPose();
         pos(x, y, z);
         color();
         end();
-        matrixStack.pop();
+        matrixStack.popPose();
         return this;
     }
 
@@ -96,23 +95,23 @@ public class Renderer {
     }
 
     public void render() {
-        if (glMode == VertexFormat.DrawMode.QUADS) {
+        if (glMode == VertexFormat.Mode.QUADS) {
 //            bufferBuilder.sortFrom((float) Camera.getX(), (float) Camera.getY(), (float) Camera.getZ()); // TODO
         }
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-        matrixStack.pop();
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+        matrixStack.popPose();
     }
 
     private void pos(double x, double y, double z) {
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float) x, (float) y, (float) z);
+        bufferBuilder.addVertex(matrixStack.last().pose(), (float) x, (float) y, (float) z);
     }
 
     private void tex(double u, double v) {
-        bufferBuilder.texture((float) u, (float) v);
+        bufferBuilder.setUv((float) u, (float) v);
     }
 
     private void color() {
-        bufferBuilder.color(red / 255F, green / 255F, blue / 255F, alpha / 255F);
+        bufferBuilder.setColor(red / 255F, green / 255F, blue / 255F, alpha / 255F);
     }
 
     private void end() {

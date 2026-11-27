@@ -4,34 +4,33 @@ import com.irtimaled.bbor.common.models.Coords;
 import com.irtimaled.bbor.common.models.DimensionId;
 import com.irtimaled.bbor.common.BBORCustomPayload;
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
-import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
-import net.minecraft.util.Identifier;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.resources.ResourceLocation;
 
 public class PayloadBuilder {
-    private static final Map<String, Identifier> packetNames = new ConcurrentHashMap<>();
+    private static final Map<String, ResourceLocation> packetNames = new ConcurrentHashMap<>();
 
     public static PayloadBuilder clientBound(String name) {
-        return new PayloadBuilder(packetNames.computeIfAbsent(name, Identifier::tryParse), ((identifier, byteBuf) -> new CustomPayloadS2CPacket(new BBORCustomPayload(byteBuf, identifier))));
+        return new PayloadBuilder(packetNames.computeIfAbsent(name, ResourceLocation::tryParse), ((identifier, byteBuf) -> new ClientboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
     }
 
     public static PayloadBuilder serverBound(String name) {
-        return new PayloadBuilder(packetNames.computeIfAbsent(name, Identifier::tryParse), ((identifier, byteBuf) -> new CustomPayloadC2SPacket(new BBORCustomPayload(byteBuf, identifier))));
+        return new PayloadBuilder(packetNames.computeIfAbsent(name, ResourceLocation::tryParse), ((identifier, byteBuf) -> new ServerboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
     }
 
-    private final Identifier name;
-    private final BiFunction<Identifier, PacketByteBuf, Packet<?>> packetBuilder;
-    private final PacketByteBuf buffer;
+    private final ResourceLocation name;
+    private final BiFunction<ResourceLocation, FriendlyByteBuf, Packet<?>> packetBuilder;
+    private final FriendlyByteBuf buffer;
 
-    private PayloadBuilder(Identifier name, BiFunction<Identifier, PacketByteBuf, Packet<?>> packetBuilder) {
+    private PayloadBuilder(ResourceLocation name, BiFunction<ResourceLocation, FriendlyByteBuf, Packet<?>> packetBuilder) {
         this.name = name;
-        this.buffer = new PacketByteBuf(Unpooled.buffer());
+        this.buffer = new FriendlyByteBuf(Unpooled.buffer());
         this.packetBuilder = packetBuilder;
     }
 
@@ -74,13 +73,13 @@ public class PayloadBuilder {
     }
 
     public PayloadBuilder writeDimensionId(DimensionId dimensionId) {
-        buffer.writeIdentifier(dimensionId.getValue());
+        buffer.writeResourceLocation(dimensionId.getValue());
         packet = null;
         return this;
     }
 
     public PayloadBuilder writeString(String value) {
-        buffer.writeString(value);
+        buffer.writeUtf(value);
         packet = null;
         return this;
     }

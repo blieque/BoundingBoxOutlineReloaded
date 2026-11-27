@@ -3,7 +3,7 @@ package com.irtimaled.bbor.client.models;
 import com.irtimaled.bbor.common.MathHelper;
 import com.irtimaled.bbor.common.TypeHelper;
 import com.irtimaled.bbor.common.models.Coords;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.phys.Vec3;
 
 public class Point {
     private final double x;
@@ -22,7 +22,7 @@ public class Point {
         this.z = Coords.getZ();
     }
 
-    public Point(Vec3d pos) {
+    public Point(Vec3 pos) {
         this.x = pos.x;
         this.y = pos.y;
         this.z = pos.z;

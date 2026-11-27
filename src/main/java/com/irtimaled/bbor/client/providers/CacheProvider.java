@@ -10,12 +10,11 @@ import com.irtimaled.bbor.common.BoundingBoxCache;
 import com.irtimaled.bbor.common.MathHelper;
 import com.irtimaled.bbor.common.models.AbstractBoundingBox;
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.client.MinecraftClient;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 
 public class CacheProvider implements IBoundingBoxProvider<AbstractBoundingBox> {
     private static final int CHUNK_SIZE = 16;
@@ -48,7 +47,7 @@ public class CacheProvider implements IBoundingBoxProvider<AbstractBoundingBox> 
         List<AbstractBoundingBox> boundingBoxes = new ArrayList<>();
         if (ConfigManager.autoSelectReceivedType.get()) {
             final boolean hasLocalRender = renderType(dimensionId, outerBoxesOnly, boundingBoxes, BoundingBoxCache.Type.LOCAL);
-            if (!(MinecraftClient.getInstance().isIntegratedServerRunning() && hasLocalRender)) {
+            if (!(Minecraft.getInstance().hasSingleplayerServer() && hasLocalRender)) {
                 for (BoundingBoxCache.Type value : BoundingBoxCache.Type.values()) {
                     if (value == BoundingBoxCache.Type.LOCAL) continue;
                     if (renderType(dimensionId, outerBoxesOnly, boundingBoxes, value)) break;

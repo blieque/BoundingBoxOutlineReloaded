@@ -1,18 +1,16 @@
 package com.irtimaled.bbor.common.models;
 
 import com.irtimaled.bbor.common.messages.PayloadBuilder;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.server.network.ServerPlayerEntity;
-
 import java.util.function.Consumer;
+import net.minecraft.network.protocol.Packet;
 
 public class ServerPlayer {
     private final DimensionId dimensionId;
     private final Consumer<Packet<?>> packetConsumer;
 
-    public ServerPlayer(ServerPlayerEntity player) {
-        this.dimensionId = DimensionId.from(player.getEntityWorld().getRegistryKey());
-        this.packetConsumer = player.networkHandler::sendPacket;
+    public ServerPlayer(net.minecraft.server.level.ServerPlayer player) {
+        this.dimensionId = DimensionId.from(player.getCommandSenderWorld().dimension());
+        this.packetConsumer = player.connection::send;
     }
 
     public DimensionId getDimensionId() {

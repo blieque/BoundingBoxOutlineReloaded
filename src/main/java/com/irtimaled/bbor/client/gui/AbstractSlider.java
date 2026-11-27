@@ -1,17 +1,17 @@
 package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.common.MathHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.sound.SoundManager;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.resources.ResourceLocation;
 
 abstract class AbstractSlider extends AbstractControl {
-    private static final Identifier TEXTURE = Identifier.ofVanilla("widget/slider");
-    private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/slider_highlighted");
-    private static final Identifier HANDLE_TEXTURE = Identifier.ofVanilla("widget/slider_handle");
-    private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/slider_handle_highlighted");
+    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider");
+    private static final ResourceLocation HIGHLIGHTED_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
+    private static final ResourceLocation HANDLE_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
+    private static final ResourceLocation HANDLE_HIGHLIGHTED_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
 
     private final int optionCount;
     private final int total;
@@ -23,18 +23,18 @@ abstract class AbstractSlider extends AbstractControl {
         total = this.width - 8;
     }
 
-    private Identifier getTexture() {
+    private ResourceLocation getTexture() {
         return this.isFocused() ? HIGHLIGHTED_TEXTURE : TEXTURE;
     }
 
-    private Identifier getHandleTexture() {
-        return !this.hovered ? HANDLE_TEXTURE : HANDLE_HIGHLIGHTED_TEXTURE;
+    private ResourceLocation getHandleTexture() {
+        return !this.isHovered ? HANDLE_TEXTURE : HANDLE_HIGHLIGHTED_TEXTURE;
     }
 
     @Override
-    protected void renderBackground(DrawContext ctx) {
-        ctx.drawGuiTexture(RenderLayer::getGuiTextured, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
-        ctx.drawGuiTexture(RenderLayer::getGuiTextured, this.getHandleTexture(), this.getX() + (int) getProgressPercentage(), this.getY(), 8, this.getHeight());
+    protected void renderBackground(GuiGraphics ctx) {
+        ctx.blitSprite(RenderType::guiTextured, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        ctx.blitSprite(RenderType::guiTextured, this.getHandleTexture(), this.getX() + (int) getProgressPercentage(), this.getY(), 8, this.getHeight());
     }
 
     private double getProgressPercentage() {
@@ -84,6 +84,6 @@ abstract class AbstractSlider extends AbstractControl {
 
     @Override
     public void onRelease(double mouseX, double mouseY) {
-        super.playDownSound(MinecraftClient.getInstance().getSoundManager());
+        super.playDownSound(Minecraft.getInstance().getSoundManager());
     }
 }

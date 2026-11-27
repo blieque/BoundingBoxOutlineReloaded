@@ -17,17 +17,16 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.chunk.WorldChunk;
-
 import java.util.ArrayList;
 import java.util.Comparator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBoxSpawnableBlocks>, ICachingProvider {
 
@@ -43,7 +42,7 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
         }
         final SpawnableBlocksChunk chunk = chunks.get(pos.toLong());
         if (chunk != null) {
-            chunk.findBoxesFromBlockState(pos.getStartX(), pos.getStartZ());
+            chunk.findBoxesFromBlockState(pos.getMinBlockX(), pos.getMinBlockZ());
         } else {
             chunks.put(pos.toLong(), new SpawnableBlocksChunk(pos.x, pos.z));
         }
@@ -79,17 +78,17 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
             if (box == null) {
                 boxes[getIndex(x, z)] = box = new BoundingBoxSpawnableBlocks(x, z);
             }
-            final ClientWorld world = MinecraftClient.getInstance().world;
+            final ClientLevel world = Minecraft.getInstance().level;
             if (world == null) return;
-            final WorldChunk chunk = world.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z));
+            final LevelChunk chunk = world.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
             if (chunk == null) return;
 
-            final int maxY = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z) + 2;
+            final int maxY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) + 2;
             box.getBlockYs().clear();
 
             // I have no idea how to properly use isSpawnable so i copied this
-            BlockState upperBlockState = world.getBlockState(new BlockPos(x, world.getBottomY(), z));
-            for (int y = world.getBottomY() + 1; y < maxY; y++) {
+            BlockState upperBlockState = world.getBlockState(new BlockPos(x, world.getMinY(), z));
+            for (int y = world.getMinY() + 1; y < maxY; y++) {
                 BlockState spawnBlockState = upperBlockState;
                 BlockPos pos = new BlockPos(x, y, z);
                 upperBlockState = world.getBlockState(pos);
@@ -118,12 +117,12 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
                 queuedUpdateChunks.remove(new ChunkPos(event.x(), event.z()));
             }
             dirtyPoses.remove(new ChunkPos(event.x(), event.z()));
-            chunks.remove(ChunkPos.toLong(event.x(), event.z()));
+            chunks.remove(ChunkPos.asLong(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
             for (int x = -1; x <= 1; x ++) {
                 for (int z = -1; z <= 1; z++) {
-                    dirtyPoses.add(new ChunkPos(ChunkSectionPos.getSectionCoord(event.x()) + x, ChunkSectionPos.getSectionCoord(event.z()) + z));
+                    dirtyPoses.add(new ChunkPos(SectionPos.blockToSectionCoord(event.x()) + x, SectionPos.blockToSectionCoord(event.z()) + z));
                 }
             }
         });
@@ -166,15 +165,15 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
     @Override
     public Iterable<BoundingBoxSpawnableBlocks> get(DimensionId dimensionId) {
         int renderDistanceChunks = ConfigManager.spawnableBlocksRenderDistance.get();
-        int playerChunkX = ChunkSectionPos.getSectionCoord(Player.getX());
-        int playerChunkZ = ChunkSectionPos.getSectionCoord(Player.getZ());
+        int playerChunkX = SectionPos.posToSectionCoord(Player.getX());
+        int playerChunkZ = SectionPos.posToSectionCoord(Player.getZ());
 
         ArrayList<BoundingBoxSpawnableBlocks> boxes = new ArrayList<>();
 
         ObjectArrayList<ChunkPos> pendingPoses = new ObjectArrayList<>();
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.toLong(chunkX, chunkZ);
+                long key = ChunkPos.asLong(chunkX, chunkZ);
                 SpawnableBlocksChunk chunk = chunks.get(key);
                 final ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                 if (chunk == null || dirtyPoses.remove(pos)) {
@@ -194,7 +193,7 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
         }
         if (!pendingPoses.isEmpty()) {
             ChunkPos currentSectionPosObj = new ChunkPos(playerChunkX, playerChunkZ);
-            pendingPoses.unstableSort(Comparator.comparingInt(value -> value.getChebyshevDistance(currentSectionPosObj)));
+            pendingPoses.unstableSort(Comparator.comparingInt(value -> value.getChessboardDistance(currentSectionPosObj)));
             synchronized (queuedUpdateChunks) {
                 queuedUpdateChunks.addAll(pendingPoses);
             }

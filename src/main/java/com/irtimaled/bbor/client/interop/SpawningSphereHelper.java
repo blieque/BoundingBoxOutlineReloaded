@@ -3,10 +3,10 @@ package com.irtimaled.bbor.client.interop;
 import com.irtimaled.bbor.client.models.BoundingBoxSpawningSphere;
 import com.irtimaled.bbor.client.models.Point;
 import com.irtimaled.bbor.common.models.Coords;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class SpawningSphereHelper {
     public static void findSpawnableSpaces(Point center, Coords coords, int width, int height, BlockProcessor blockProcessor) {
@@ -18,10 +18,10 @@ public class SpawningSphereHelper {
         int minZ = blockZ - width;
         int maxZ = blockZ + width + 1;
 
-        World world = MinecraftClient.getInstance().world;
+        Level world = Minecraft.getInstance().level;
         int blockY = coords.getY();
-        int minY = Math.max(world.getBottomY() + 1, blockY - height);
-        int maxY = Math.min(world.getTopYInclusive(), blockY + height);
+        int minY = Math.max(world.getMinY() + 1, blockY - height);
+        int maxY = Math.min(world.getMaxY(), blockY + height);
 
         for (int x = minX; x < maxX; x++) {
             for (int z = minZ; z < maxZ; z++) {

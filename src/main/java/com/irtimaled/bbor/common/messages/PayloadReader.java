@@ -2,21 +2,21 @@ package com.irtimaled.bbor.common.messages;
 
 import com.irtimaled.bbor.common.models.Coords;
 import com.irtimaled.bbor.common.models.DimensionId;
+import net.minecraft.network.FriendlyByteBuf;
 import com.irtimaled.bbor.common.BBORCustomPayload;
-import net.minecraft.network.PacketByteBuf;
 
 public class PayloadReader {
-    private final PacketByteBuf buffer;
+    private final FriendlyByteBuf buffer;
 
     public PayloadReader(BBORCustomPayload payload) {
         this.buffer = payload.byteBuf();
     }
 
-    public PayloadReader(PacketByteBuf buffer) {
+    public PayloadReader(FriendlyByteBuf buffer) {
         this.buffer = buffer;
     }
 
-    public PacketByteBuf handle() {
+    public FriendlyByteBuf handle() {
         return buffer;
     }
 
@@ -52,10 +52,10 @@ public class PayloadReader {
     }
 
     public DimensionId readDimensionId() {
-        return DimensionId.from(buffer.readIdentifier());
+        return DimensionId.from(buffer.readResourceLocation());
     }
 
     public String readString() {
-        return buffer.readString();
+        return buffer.readUtf();
     }
 }

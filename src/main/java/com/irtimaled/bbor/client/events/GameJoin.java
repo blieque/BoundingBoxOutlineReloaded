@@ -1,6 +1,6 @@
 package com.irtimaled.bbor.client.events;
 
-import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 
-public record GameJoin(ClientPlayNetworkHandler handler) {
+public record GameJoin(ClientPacketListener handler) {
 }

@@ -1,22 +1,22 @@
 package com.irtimaled.bbor.mixin.client;
 
 import com.irtimaled.bbor.client.ClientProxy;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.RunArgs;
-import net.minecraft.util.thread.ReentrantThreadExecutor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.main.GameConfig;
+import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(MinecraftClient.class)
-public abstract class MixinMinecraft extends ReentrantThreadExecutor<Runnable> {
+@Mixin(Minecraft.class)
+public abstract class MixinMinecraft extends ReentrantBlockableEventLoop<Runnable> {
     public MixinMinecraft(String string) {
         super(string);
     }
 
     @Inject(method = "<init>", at = @At(value = "RETURN"))
-    private void constructor(RunArgs configuration, CallbackInfo ci) {
+    private void constructor(GameConfig configuration, CallbackInfo ci) {
         new ClientProxy().init();
     }
 

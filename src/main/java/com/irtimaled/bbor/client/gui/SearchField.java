@@ -1,19 +1,19 @@
 package com.irtimaled.bbor.client.gui;
 
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
 
-public class SearchField extends TextFieldWidget implements IControl {
+public class SearchField extends EditBox implements IControl {
     private final ControlList controlList;
 
-    SearchField(TextRenderer fontRenderer, int left, int top, int width, int height, ControlList controlList) {
-        super(fontRenderer, left, top, width, height, Text.literal(""));
+    SearchField(Font fontRenderer, int left, int top, int width, int height, ControlList controlList) {
+        super(fontRenderer, left, top, width, height, Component.literal(""));
 
         this.controlList = controlList;
-        this.setChangedListener(text -> this.controlList.filter(removeLeadingSpaces(text.toLowerCase())));
-        this.setRenderTextProvider((text, id) -> Text.literal(removeLeadingSpaces(text)).asOrderedText());
+        this.setResponder(text -> this.controlList.filter(removeLeadingSpaces(text.toLowerCase())));
+        this.setFormatter((text, id) -> Component.literal(removeLeadingSpaces(text)).getVisualOrderText());
         this.setFocused(true);
     }
 
@@ -22,7 +22,7 @@ public class SearchField extends TextFieldWidget implements IControl {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
         this.render(ctx, mouseX, mouseY, 0f);
     }
 

@@ -10,19 +10,18 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.command.argument.BlockPosArgumentType;
-import net.minecraft.command.argument.Vec3ArgumentType;
-import net.minecraft.server.command.ServerCommandSource;
-
 import java.util.function.Supplier;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 
 public class Arguments {
-    public static BlockPosArgumentType coords() {
-        return BlockPosArgumentType.blockPos();
+    public static BlockPosArgument coords() {
+        return BlockPosArgument.blockPos();
     }
 
-    public static Vec3ArgumentType point() {
-        return Vec3ArgumentType.vec3();
+    public static Vec3Argument point() {
+        return Vec3Argument.vec3();
     }
 
     public static IntegerArgumentType integer() {
@@ -49,31 +48,31 @@ public class Arguments {
         return new HexColorArgument();
     }
 
-    public static Coords getCoords(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
-        return new Coords(getArgumentValueOrDefault(context, name, Vec3ArgumentType::getVec3, () -> context.getSource().getPosition()));
+    public static Coords getCoords(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        return new Coords(getArgumentValueOrDefault(context, name, Vec3Argument::getVec3, () -> context.getSource().getPosition()));
     }
 
-    public static Point getPoint(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
-        return new Point(getArgumentValueOrDefault(context, name, Vec3ArgumentType::getVec3, () -> context.getSource().getPosition()));
+    public static Point getPoint(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        return new Point(getArgumentValueOrDefault(context, name, Vec3Argument::getVec3, () -> context.getSource().getPosition()));
     }
 
-    public static int getInteger(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
+    public static int getInteger(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getArgumentValueOrDefault(context, name, IntegerArgumentType::getInteger, () -> 0);
     }
 
-    public static double getDouble(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
+    public static double getDouble(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getArgumentValueOrDefault(context, name, DoubleArgumentType::getDouble, () -> 0.0D);
     }
 
-    public static String getString(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
+    public static String getString(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getArgumentValueOrDefault(context, name, StringArgumentType::getString, () -> "");
     }
 
-    public static boolean getBool(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {
+    public static boolean getBool(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getArgumentValueOrDefault(context, name, BoolArgumentType::getBool, () -> false);
     }
 
-    private static <T> T getArgumentValueOrDefault(CommandContext<ServerCommandSource> context,
+    private static <T> T getArgumentValueOrDefault(CommandContext<CommandSourceStack> context,
                                                    String name,
                                                    ArgumentFetcher<T> getValue,
                                                    Supplier<T> defaultValue) throws CommandSyntaxException {
@@ -86,6 +85,6 @@ public class Arguments {
 
     @FunctionalInterface
     private interface ArgumentFetcher<T> {
-        T get(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException;
+        T get(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException;
     }
 }

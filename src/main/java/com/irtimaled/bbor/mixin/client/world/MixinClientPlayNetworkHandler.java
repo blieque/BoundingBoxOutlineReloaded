@@ -1,33 +1,32 @@
 package com.irtimaled.bbor.mixin.client.world;
 
 import com.irtimaled.bbor.client.interop.ClientWorldUpdateTracker;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
-import net.minecraft.network.packet.s2c.play.LightData;
-
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ClientPlayNetworkHandler.class)
+@Mixin(ClientPacketListener.class)
 public class MixinClientPlayNetworkHandler {
-    @Inject(method = "onChunkData", at = @At("RETURN"))
-    private void onChunkLoad(ChunkDataS2CPacket packet, CallbackInfo ci) {
+    @Inject(method = "handleLevelChunkWithLight", at = @At("RETURN"))
+    private void onChunkLoad(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
         // System.out.println("BBOR: onChunkLoad()");
-        ClientWorldUpdateTracker.onChunkLoad(packet.getChunkX(), packet.getChunkZ());
+        ClientWorldUpdateTracker.onChunkLoad(packet.getX(), packet.getZ());
     }
 
-    @Inject(method = "readLightData", at = @At("RETURN"))
-    private void onLightingUpdate(int x, int z, LightData data, boolean __, CallbackInfo ci) {
+    @Inject(method = "applyLightData", at = @At("RETURN"))
+    private void onLightingUpdate(int x, int z, ClientboundLightUpdatePacketData data, boolean __, CallbackInfo ci) {
         // System.out.println("BBOR: onLightingUpdate()");
         ClientWorldUpdateTracker.onLightingUpdate(x, z);
     }
 
     @Inject(method = "method_38542", at = @At("RETURN"))
-    private void onBlockEntityUpdate(BlockEntityUpdateS2CPacket blockEntityUpdateS2CPacket, BlockEntity blockEntity, CallbackInfo ci) {
+    private void onBlockEntityUpdate(ClientboundBlockEntityDataPacket blockEntityUpdateS2CPacket, BlockEntity blockEntity, CallbackInfo ci) {
         System.out.println("BBOR: onBlockEntityUpdate()");
         ClientWorldUpdateTracker.updateBlockEntity(blockEntity);
     }

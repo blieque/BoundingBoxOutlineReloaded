@@ -13,10 +13,9 @@ import com.irtimaled.bbor.common.models.DimensionId;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
-
 import java.util.ArrayList;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
 
 public class BedrockCeilingProvider implements IBoundingBoxProvider<BoundingBoxBedrockCeiling>, ICachingProvider {
 
@@ -75,14 +74,14 @@ public class BedrockCeilingProvider implements IBoundingBoxProvider<BoundingBoxB
 
     {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            this.chunks.put(ChunkPos.toLong(event.x(), event.z()), new BedrockChunk(event.x(), event.z()));
+            this.chunks.put(ChunkPos.asLong(event.x(), event.z()), new BedrockChunk(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            this.chunks.remove(ChunkPos.toLong(event.x(), event.z()));
+            this.chunks.remove(ChunkPos.asLong(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
             if (event.y() >= 123) {
-                BedrockChunk chunk = this.chunks.get(ChunkPos.toLong(ChunkSectionPos.getSectionCoord(event.x()), ChunkSectionPos.getSectionCoord(event.z())));
+                BedrockChunk chunk = this.chunks.get(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
                 if (chunk != null) {
                     chunk.findBoxFromBlockState(event.x(), event.z());
                 }
@@ -100,14 +99,14 @@ public class BedrockCeilingProvider implements IBoundingBoxProvider<BoundingBoxB
     @Override
     public Iterable<BoundingBoxBedrockCeiling> get(DimensionId dimensionId) {
         int renderDistanceChunks = ClientInterop.getRenderDistanceChunks();
-        int playerChunkX = ChunkSectionPos.getSectionCoord(Player.getX());
-        int playerChunkZ = ChunkSectionPos.getSectionCoord(Player.getZ());
+        int playerChunkX = SectionPos.posToSectionCoord(Player.getX());
+        int playerChunkZ = SectionPos.posToSectionCoord(Player.getZ());
 
         ArrayList<BoundingBoxBedrockCeiling> boxes = new ArrayList<>();
 
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.toLong(chunkX, chunkZ);
+                long key = ChunkPos.asLong(chunkX, chunkZ);
                 BedrockChunk chunk = chunks.get(key);
                 if (chunk == null) continue;
                 for (BoundingBoxBedrockCeiling box : chunk.getBlocks()) {

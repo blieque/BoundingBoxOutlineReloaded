@@ -2,9 +2,8 @@ package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.client.config.BoundingBoxTypeHelper;
 import com.irtimaled.bbor.common.BoundingBoxType;
-import net.minecraft.client.gui.DrawContext;
-
 import java.awt.*;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class BoundingBoxTypeButton extends BoolSettingButton {
     private final BoundingBoxType type;
@@ -15,7 +14,7 @@ public class BoundingBoxTypeButton extends BoolSettingButton {
     }
 
     @Override
-    protected void renderBackground(DrawContext ctx) {
+    protected void renderBackground(GuiGraphics ctx) {
         super.renderBackground(ctx);
 
         int left = getX() + 1;

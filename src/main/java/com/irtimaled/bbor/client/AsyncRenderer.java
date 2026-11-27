@@ -7,12 +7,8 @@ import com.irtimaled.bbor.client.renderers.RenderHelper;
 import com.irtimaled.bbor.client.renderers.RenderingContext;
 import com.irtimaled.bbor.common.models.AbstractBoundingBox;
 import com.irtimaled.bbor.common.models.DimensionId;
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.Text;
-import net.minecraft.text.TextColor;
-import net.minecraft.util.Formatting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +18,10 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 
 public class AsyncRenderer {
 
@@ -48,7 +48,7 @@ public class AsyncRenderer {
     private static volatile List<AbstractBoundingBox> syncRenders = List.of();
     private static final AtomicInteger runningBuilds = new AtomicInteger();
 
-    static void render(MatrixStack matrixStack, DimensionId dimensionId) {
+    static void render(PoseStack matrixStack, DimensionId dimensionId) {
         runCleanup();
 
         if (!ClientRenderer.getActive()) {
@@ -111,15 +111,15 @@ public class AsyncRenderer {
         lastDurationNanos.set(System.nanoTime() - startTime);
     }
 
-    private static void draw(MatrixStack matrixStack, RenderingContext ctx) {
-        matrixStack.push();
+    private static void draw(PoseStack matrixStack, RenderingContext ctx) {
+        matrixStack.pushPose();
         matrixStack.translate(
                 ctx.getBaseX() - Camera.getX(),
                 ctx.getBaseY() - Camera.getY(),
                 ctx.getBaseZ() - Camera.getZ()
         );
         ctx.doDrawing(matrixStack);
-        matrixStack.pop();
+        matrixStack.popPose();
     }
 
     private static int getNextAsyncContext(DimensionId dimensionId) {
@@ -134,11 +134,11 @@ public class AsyncRenderer {
             buildingFuture = CompletableFuture.runAsync(() -> build0(dimensionId, ctx, false), EXECUTOR)
                     .exceptionallyAsync(throwable -> {
                         LOGGER.error("Error occurred while building buffers async", throwable);
-                        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(
-                                Text.of("[BBOR] Error occurred while building buffers async, check logs and try re-enabling rendering: " + throwable.toString())
-                                        .copy().styled(style -> style.withBold(true).withColor(TextColor.fromFormatting(Formatting.RED))));
+                        Minecraft.getInstance().gui.getChat().addMessage(
+                                Component.nullToEmpty("[BBOR] Error occurred while building buffers async, check logs and try re-enabling rendering: " + throwable.toString())
+                                        .copy().withStyle(style -> style.withBold(true).withColor(TextColor.fromLegacyFormat(ChatFormatting.RED))));
                         return null;
-                    }, MinecraftClient.getInstance());
+                    }, Minecraft.getInstance());
         }
         return currentAsyncContext;
     }

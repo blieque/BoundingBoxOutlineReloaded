@@ -21,14 +21,13 @@ import com.irtimaled.bbor.common.interop.CommonInterop;
 import com.irtimaled.bbor.common.messages.servux.ServuxStructurePackets;
 import com.irtimaled.bbor.common.models.DimensionId;
 import com.irtimaled.bbor.mixin.access.IKeyBinding;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 
 public class ClientProxy extends CommonProxy {
     public static void registerKeyBindings() {
-        IKeyBinding.getCATEGORY_ORDER_MAP().put(KeyListener.Category, 1000);
+        IKeyBinding.getCATEGORY_SORT_ORDER().put(KeyListener.Category, 1000);
         Key mainKey = KeyListener.register("bbor.key.toggleActive", "key.keyboard.b")
                 .onKeyPressHandler(ClientRenderer::toggleActive);
         mainKey.register("key.keyboard.g")
@@ -55,7 +54,7 @@ public class ClientProxy extends CommonProxy {
         EventBus.subscribe(UpdateWorldSpawnReceived.class, this::onUpdateWorldSpawnReceived);
         EventBus.subscribe(SaveLoaded.class, e -> clear());
         EventBus.subscribe(GameJoin.class, e -> {
-            final ClientPlayNetworkHandler networkHandler = e.handler();
+            final ClientPacketListener networkHandler = e.handler();
             if (networkHandler == null) {
                 System.err.println("network handler is null");
                 return;
@@ -67,7 +66,7 @@ public class ClientProxy extends CommonProxy {
             if (this.seed != null) {
                 SlimeChunkProvider.setSeed(this.seed);
             }
-            networkHandler.sendPacket(ServuxStructurePackets.subscribe().build());
+            networkHandler.send(ServuxStructurePackets.subscribe().build());
         });
 
         ClientRenderer.registerProvider(new CacheProvider(this::getOrCreateClientCache));

@@ -13,14 +13,13 @@ import com.irtimaled.bbor.common.models.DimensionId;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.biome.BiomeKeys;
-
 import java.util.ArrayList;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlowerForest>, ICachingProvider {
 
@@ -54,7 +53,7 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
         }
 
         private BoundingBoxFlowerForest getBox(int x, int z) {
-            if (MinecraftClient.getInstance().world.getBiome(new BlockPos(x, 255, z)).matchesKey(BiomeKeys.FLOWER_FOREST)) {
+            if (Minecraft.getInstance().level.getBiome(new BlockPos(x, 255, z)).is(Biomes.FLOWER_FOREST)) {
                 int y = getMaxYForPos(x, 128, z);
                 final Coords coords = new Coords(x, y + 1, z);
                 return new BoundingBoxFlowerForest(coords, FlowerForestHelper.getFlowerColorAtPos(coords));
@@ -70,13 +69,13 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
 
     {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            this.chunks.put(ChunkPos.toLong(event.x(), event.z()), new FlowerForestChunk(event.x(), event.z()));
+            this.chunks.put(ChunkPos.asLong(event.x(), event.z()), new FlowerForestChunk(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            this.chunks.remove(ChunkPos.toLong(event.x(), event.z()));
+            this.chunks.remove(ChunkPos.asLong(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
-            FlowerForestChunk chunk = this.chunks.get(ChunkPos.toLong(ChunkSectionPos.getSectionCoord(event.x()), ChunkSectionPos.getSectionCoord(event.z())));
+            FlowerForestChunk chunk = this.chunks.get(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             if (chunk != null) {
                 final BoundingBoxFlowerForest box = chunk.boxes[FlowerForestChunk.getIndex(event.x(), event.z())];
                 if (box == null || box.getCoords().getY() > event.y() - 5) {
@@ -97,15 +96,15 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
     @Override
     public Iterable<BoundingBoxFlowerForest> get(DimensionId dimensionId) {
         int renderDistanceChunks = ConfigManager.flowerForestsRenderDistance.get();
-        int playerChunkX = ChunkSectionPos.getSectionCoord(Player.getX());
-        int playerChunkZ = ChunkSectionPos.getSectionCoord(Player.getZ());
+        int playerChunkX = SectionPos.posToSectionCoord(Player.getX());
+        int playerChunkZ = SectionPos.posToSectionCoord(Player.getZ());
 
         ArrayList<BoundingBoxFlowerForest> boxes = new ArrayList<>();
 
 //        Integer renderDistance = ConfigManager.flowerForestsRenderDistance.get();
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.toLong(chunkX, chunkZ);
+                long key = ChunkPos.asLong(chunkX, chunkZ);
                 FlowerForestChunk chunk = chunks.get(key);
                 if (chunk == null) continue;
                 for (BoundingBoxFlowerForest box : chunk.getBlocks()) {
@@ -124,7 +123,7 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
     }
 
     private static int getMaxYForPos(int x, int y, int z) {
-        int topY = MinecraftClient.getInstance().world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
+        int topY = Minecraft.getInstance().level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         if (topY == 0) topY = y; // heightmap appears to be broken
         while (topY > 0) {
             if (FlowerForestHelper.canGrowFlower(x, topY, z)) return topY;

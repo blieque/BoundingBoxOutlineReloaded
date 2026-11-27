@@ -1,9 +1,8 @@
 package com.irtimaled.bbor.common.events;
 
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.structure.StructureStart;
-
 import java.util.Map;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 public class StructuresLoaded {
     private final Map<String, StructureStart> structures;

@@ -1,16 +1,15 @@
 package com.irtimaled.bbor.client.gui;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class ControlListSection extends ControlListEntry implements IControlSet {
     private static final int TITLE_HEIGHT = 16;
     private final String title;
     private final List<AbstractControl> controls = new ArrayList<>();
-    private final MinecraftClient minecraft = MinecraftClient.getInstance();
+    private final Minecraft minecraft = Minecraft.getInstance();
     private final int titleHeight;
     private int height;
     private IControl focused;
@@ -39,7 +38,7 @@ public class ControlListSection extends ControlListEntry implements IControlSet 
     }
 
     private int defaultColumnCount() {
-        switch (minecraft.getLanguageManager().getLanguage()) {
+        switch (minecraft.getLanguageManager().getSelected()) {
             case "en_au":
             case "en_us":
             case "en_gb":
@@ -49,13 +48,13 @@ public class ControlListSection extends ControlListEntry implements IControlSet 
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
         int x = this.getX();
         int y = this.getY();
         int top = y;
         if (this.title != null) {
             if (ctx != null)
-                ctx.drawText(this.minecraft.textRenderer, this.title, x + 4, (int) (y + ((TITLE_HEIGHT - this.minecraft.textRenderer.fontHeight) / 1.5f)), 16777215, false);
+                ctx.drawString(this.minecraft.font, this.title, x + 4, (int) (y + ((TITLE_HEIGHT - this.minecraft.font.lineHeight) / 1.5f)), 16777215, false);
             top += titleHeight;
         }
 

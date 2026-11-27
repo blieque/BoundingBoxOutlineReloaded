@@ -1,10 +1,10 @@
 package com.irtimaled.bbor.client.gui;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 
-interface IControl extends IFocusableControl, Element {
-    void render(DrawContext ctx, int mouseX, int mouseY);
+interface IControl extends IFocusableControl, GuiEventListener {
+    void render(GuiGraphics ctx, int mouseX, int mouseY);
 
     default void update() {
     }

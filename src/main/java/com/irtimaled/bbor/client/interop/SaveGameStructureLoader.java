@@ -2,29 +2,28 @@ package com.irtimaled.bbor.client.interop;
 
 import com.irtimaled.bbor.client.Player;
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.path.SymlinkValidationException;
-import net.minecraft.world.level.storage.LevelStorage;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.validation.ContentValidationException;
 
 public class SaveGameStructureLoader {
     private static final Map<DimensionId, NBTStructureLoader> nbtStructureLoaders = new HashMap<>();
-    private static LevelStorage.Session saveHandler = null;
+    private static LevelStorageSource.LevelStorageAccess saveHandler = null;
     private static Path worldDirectory = null;
 
     static void loadSaveGame(String fileName) {
-        MinecraftClient minecraft = MinecraftClient.getInstance();
-        LevelStorage saveLoader = minecraft.getLevelStorage();
+        Minecraft minecraft = Minecraft.getInstance();
+        LevelStorageSource saveLoader = minecraft.getLevelSource();
         try {
-            saveHandler = saveLoader.createSession(fileName);
-        } catch (IOException | SymlinkValidationException e) {
+            saveHandler = saveLoader.validateAndCreateAccess(fileName);
+        } catch (IOException | ContentValidationException e) {
             e.printStackTrace();
         }
-        worldDirectory = saveLoader.getSavesDirectory().resolve(fileName);
+        worldDirectory = saveLoader.getBaseDir().resolve(fileName);
 
         for (DimensionId dimensionId : nbtStructureLoaders.keySet()) {
             NBTStructureLoader dimensionProcessor = getNBTStructureLoader(dimensionId);

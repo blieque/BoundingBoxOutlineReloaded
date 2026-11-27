@@ -1,11 +1,11 @@
 package com.irtimaled.bbor.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 public class Camera {
-    private static Vec3d getPos() {
-        return MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+    private static Vec3 getPos() {
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     }
 
     public static double getX() {

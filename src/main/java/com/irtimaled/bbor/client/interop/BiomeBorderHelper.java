@@ -9,11 +9,11 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 
 public class BiomeBorderHelper {
 
@@ -24,10 +24,10 @@ public class BiomeBorderHelper {
     private static final Long2ObjectMap<Long2IntMap> biomeCache = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<>());
 
     public static void onChunkLoaded(int chunkX, int chunkZ) {
-        final ClientWorld world = MinecraftClient.getInstance().world;
+        final ClientLevel world = Minecraft.getInstance().level;
         if (world == null) return;
-        for(int i = world.getBottomSectionCoord(); i < world.getTopSectionCoord(); ++i) {
-            BiomeBorderProvider.refreshIfNeeded(ChunkSectionPos.from(chunkX, i, chunkZ));
+        for(int i = world.getMinSectionY(); i < world.getMaxSectionY(); ++i) {
+            BiomeBorderProvider.refreshIfNeeded(SectionPos.of(chunkX, i, chunkZ));
         }
     }
 
@@ -44,7 +44,7 @@ public class BiomeBorderHelper {
     public static int getBiomeId(int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
 //        final Long2IntMap biomeArray = biomeCache.computeIfAbsent(ChunkPos.toLong(pos), key -> createNewMap());
-        final ClientWorld world = MinecraftClient.getInstance().world;
+        final ClientLevel world = Minecraft.getInstance().level;
 //        final Chunk chunk = world.getChunk(pos);
 //        if (chunk instanceof EmptyChunk) {
 //            throw new IllegalStateException("Chunk not loaded");
@@ -54,7 +54,7 @@ public class BiomeBorderHelper {
 ////        }
 //        final RegistryEntry<Biome> biome = world.getBiomeAccess().withSource(chunk).getBiome(pos);
 //        return world.getRegistryManager().get(RegistryKeys.BIOME).getRawId(biome.value());
-        return world.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getRawId(world.getBiome(pos).value());
+        return world.registryAccess().lookupOrThrow(Registries.BIOME).getId(world.getBiome(pos).value());
     }
 
     private static Long2IntMap createNewMap() {

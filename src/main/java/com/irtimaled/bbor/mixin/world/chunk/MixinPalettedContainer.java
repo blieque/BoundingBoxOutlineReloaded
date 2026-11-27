@@ -1,6 +1,6 @@
 package com.irtimaled.bbor.mixin.world.chunk;
 
-import net.minecraft.world.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
@@ -12,7 +12,7 @@ public class MixinPalettedContainer {
      * @reason removes locking
      */
     @Overwrite
-    public void lock() {
+    public void acquire() {
         // no-op
     }
 
@@ -21,7 +21,7 @@ public class MixinPalettedContainer {
      * @reason removes locking
      */
     @Overwrite
-    public void unlock() {
+    public void release() {
         // no-op
     }
 

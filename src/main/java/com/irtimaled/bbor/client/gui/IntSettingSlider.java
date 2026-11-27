@@ -1,12 +1,11 @@
 package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.client.config.Setting;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.Text;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 
 class IntSettingSlider extends AbstractSlider {
     private final String format;
@@ -42,7 +41,7 @@ class IntSettingSlider extends AbstractSlider {
 
     private void updateText() {
         Integer value = setting.get();
-        this.setMessage(Text.literal(I18n.translate(format, displayValues.getOrDefault(value, value.toString()))));
+        this.setMessage(Component.literal(I18n.get(format, displayValues.getOrDefault(value, value.toString()))));
     }
 
     @Override
@@ -52,7 +51,7 @@ class IntSettingSlider extends AbstractSlider {
     }
 
     @Override
-    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-        this.appendDefaultNarrations(builder);
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+        this.defaultButtonNarrationText(builder);
     }
 }

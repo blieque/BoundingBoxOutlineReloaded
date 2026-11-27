@@ -5,9 +5,8 @@ import com.irtimaled.bbor.client.renderers.SpawningSphereRenderer;
 import com.irtimaled.bbor.common.BoundingBoxType;
 import com.irtimaled.bbor.common.interop.CommonInterop;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import net.minecraft.util.math.BlockPos;
-
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 
 public class BoundingBoxSpawningSphere extends BoundingBoxSphere {
     private static final AbstractRenderer<BoundingBoxSpawningSphere> RENDERER = CommonInterop.registerRenderer(BoundingBoxSpawningSphere.class, () -> new SpawningSphereRenderer());

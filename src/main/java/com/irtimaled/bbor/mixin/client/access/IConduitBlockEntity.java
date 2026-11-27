@@ -1,16 +1,16 @@
 package com.irtimaled.bbor.mixin.client.access;
 
-import net.minecraft.block.entity.ConduitBlockEntity;
-import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 
 @Mixin(ConduitBlockEntity.class)
 public interface IConduitBlockEntity {
 
     @Accessor
-    List<BlockPos> getActivatingBlocks();
+    List<BlockPos> getEffectBlocks();
 
 }

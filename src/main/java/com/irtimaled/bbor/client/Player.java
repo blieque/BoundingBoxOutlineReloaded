@@ -3,7 +3,7 @@ package com.irtimaled.bbor.client;
 import com.irtimaled.bbor.client.models.Point;
 import com.irtimaled.bbor.common.models.Coords;
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.player.LocalPlayer;
 
 public class Player {
     private static double x;
@@ -12,11 +12,11 @@ public class Player {
     private static double activeY;
     private static DimensionId dimensionId;
 
-    public static void setPosition(double partialTicks, ClientPlayerEntity player) {
-        x = player.prevX + (player.getX() - player.prevX) * partialTicks;
-        y = player.prevY + (player.getY() - player.prevY) * partialTicks;
-        z = player.prevZ + (player.getZ() - player.prevZ) * partialTicks;
-        dimensionId = DimensionId.from(player.getEntityWorld().getRegistryKey());
+    public static void setPosition(double partialTicks, LocalPlayer player) {
+        x = player.xo + (player.getX() - player.xo) * partialTicks;
+        y = player.yo + (player.getY() - player.yo) * partialTicks;
+        z = player.zo + (player.getZ() - player.zo) * partialTicks;
+        dimensionId = DimensionId.from(player.getCommandSenderWorld().dimension());
     }
 
     static void setActiveY() {

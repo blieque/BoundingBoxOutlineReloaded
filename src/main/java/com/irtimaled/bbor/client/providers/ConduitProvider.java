@@ -13,10 +13,10 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ConduitBlockEntity;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 
 public class ConduitProvider implements IBoundingBoxProvider<BoundingBoxConduit> {
 
@@ -31,7 +31,7 @@ public class ConduitProvider implements IBoundingBoxProvider<BoundingBoxConduit>
             updateOrCreateConduit(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.toLong(ChunkSectionPos.getSectionCoord(event.x()), ChunkSectionPos.getSectionCoord(event.z())));
+            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -42,10 +42,10 @@ public class ConduitProvider implements IBoundingBoxProvider<BoundingBoxConduit>
 
     public static void updateOrCreateConduit(BlockEntity blockEntity) {
         if (blockEntity instanceof ConduitBlockEntity conduit) {
-            int levels = ((IConduitBlockEntity) conduit).getActivatingBlocks().size() / 7;
-            final long key = ChunkPos.toLong(blockEntity.getPos());
+            int levels = ((IConduitBlockEntity) conduit).getEffectBlocks().size() / 7;
+            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
             if (boxes.containsKey(key) && boxes.get(key).getLevel() == levels) return;
-            Coords coords = new Coords(conduit.getPos());
+            Coords coords = new Coords(conduit.getBlockPos());
             boxes.put(key, new BoundingBoxConduit(coords, levels));
             updateCopy();
         }

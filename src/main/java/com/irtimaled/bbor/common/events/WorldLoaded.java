@@ -1,8 +1,8 @@
 package com.irtimaled.bbor.common.events;
 
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.WorldProperties;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.LevelData;
 
 public class WorldLoaded {
     private final DimensionId dimensionId;
@@ -10,9 +10,9 @@ public class WorldLoaded {
     private final int spawnX;
     private final int spawnZ;
 
-    public WorldLoaded(ServerWorld world) {
-        WorldProperties info = world.getLevelProperties();
-        this.dimensionId = DimensionId.from(world.getRegistryKey());
+    public WorldLoaded(ServerLevel world) {
+        LevelData info = world.getLevelData();
+        this.dimensionId = DimensionId.from(world.dimension());
         this.seed = world.getSeed();
         this.spawnX = info.getSpawnPos().getX();
         this.spawnZ = info.getSpawnPos().getZ();

@@ -1,16 +1,16 @@
 package com.irtimaled.bbor.mixin.access;
 
-import net.minecraft.client.option.KeyBinding;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
 
-@Mixin(KeyBinding.class)
+@Mixin(KeyMapping.class)
 public interface IKeyBinding {
 
     @Accessor
-    static Map<String, Integer> getCATEGORY_ORDER_MAP() {
+    static Map<String, Integer> getCATEGORY_SORT_ORDER() {
         throw new AbstractMethodError();
     }
 

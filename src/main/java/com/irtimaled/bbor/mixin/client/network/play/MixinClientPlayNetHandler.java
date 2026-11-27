@@ -11,21 +11,21 @@ import com.irtimaled.bbor.common.messages.StructureListSync;
 import com.irtimaled.bbor.common.messages.SubscribeToServer;
 import com.irtimaled.bbor.common.messages.protocols.PacketSplitter;
 import com.irtimaled.bbor.common.messages.servux.ServuxStructurePackets;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ClientPlayNetworkHandler.class)
+@Mixin(ClientPacketListener.class)
 public class MixinClientPlayNetHandler {
 
-    @Inject(method = "onUnloadChunk", at = @At("RETURN"))
-    private void onChunkUnload(UnloadChunkS2CPacket packet, CallbackInfo ci) {
+    @Inject(method = "handleForgetLevelChunk", at = @At("RETURN"))
+    private void onChunkUnload(ClientboundForgetLevelChunkPacket packet, CallbackInfo ci) {
         ClientInterop.unloadChunk(packet.pos().x, packet.pos().z);
     }
 
@@ -34,27 +34,27 @@ public class MixinClientPlayNetHandler {
 //        CommonInterop.loadWorldStructures(this.world);
 //    }
 
-    @Inject(method = "onGameJoin", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerInteractionManager;<init>(Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/network/ClientPlayNetworkHandler;)V"))
+    @Inject(method = "handleLogin", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;<init>(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/ClientPacketListener;)V"))
     private void onGameJoin(CallbackInfo ci) {
-        EventBus.publish(new GameJoin((ClientPlayNetworkHandler) (Object) this));
+        EventBus.publish(new GameJoin((ClientPacketListener) (Object) this));
     }
 
-    @Inject(method = "sendChatCommand", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true)
     private void interceptSendCommand(String command, CallbackInfo ci) {
         if (ClientInterop.interceptCommandUsage(command)) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "onCustomPayload(Lnet/minecraft/network/packet/CustomPayload;)V", at = @At("HEAD"), cancellable = true)
-    private void onCustomPayload(CustomPayload customPayload, CallbackInfo ci) {
+    @Inject(method = "handleCustomPayload(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", at = @At("HEAD"), cancellable = true)
+    private void onCustomPayload(CustomPacketPayload customPayload, CallbackInfo ci) {
         if (customPayload instanceof BBORCustomPayload payload) {
             if (payload.id().getNamespace().equals("bbor")) {
                 PayloadReader reader = new PayloadReader(payload);
                 switch (payload.id().toString()) {
                     case InitializeClient.NAME -> {
                         EventBus.publish(InitializeClient.getEvent(reader));
-                        ((ClientPlayNetworkHandler) (Object) this).sendPacket(SubscribeToServer.getPayload().build());
+                        ((ClientPacketListener) (Object) this).send(SubscribeToServer.getPayload().build());
                     }
                     case AddBoundingBox.NAME -> {
                         EventBus.publish(AddBoundingBox.getEvent(reader));
@@ -65,9 +65,9 @@ public class MixinClientPlayNetHandler {
                 }
                 ci.cancel();
             } else if (payload.id().toString().equals("servux:structures")) {
-                PacketByteBuf data = null;
+                FriendlyByteBuf data = null;
                 try {
-                    data = PacketSplitter.receive((ClientPlayPacketListener) this, payload);
+                    data = PacketSplitter.receive((ClientGamePacketListener) this, payload);
                     if (data != null) {
                         PayloadReader reader = new PayloadReader(data);
                         ServuxStructurePackets.handleEvent(reader);

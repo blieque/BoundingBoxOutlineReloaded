@@ -8,24 +8,24 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.command.CommandSource;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.world.LightType;
-import net.minecraft.world.World;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 
 public class SpawningSphereCommand {
     private static final String COMMAND = "bbor:spawningSphere";
     private static final String CALCULATE_SPAWNABLE = "calculateSpawnable";
 
-    public static void register(CommandDispatcher<CommandSource> commandDispatcher) {
-        LiteralArgumentBuilder command = CommandManager.literal(COMMAND)
-                .then(CommandManager.literal(ArgumentNames.SET)
-                        .then(CommandManager.argument(ArgumentNames.POS, Arguments.point())
+    public static void register(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
+        LiteralArgumentBuilder command = Commands.literal(COMMAND)
+                .then(Commands.literal(ArgumentNames.SET)
+                        .then(Commands.argument(ArgumentNames.POS, Arguments.point())
                                 .executes(SpawningSphereCommand::setSphere))
                         .executes(SpawningSphereCommand::setSphere))
-                .then(CommandManager.literal(ArgumentNames.CLEAR)
+                .then(Commands.literal(ArgumentNames.CLEAR)
                         .executes(context -> {
                             boolean cleared = SpawningSphereProvider.clearSphere();
 
@@ -33,7 +33,7 @@ public class SpawningSphereCommand {
                             CommandHelper.feedback(context, format);
                             return 0;
                         }))
-                .then(CommandManager.literal(CALCULATE_SPAWNABLE)
+                .then(Commands.literal(CALCULATE_SPAWNABLE)
                         .executes(context -> {
                             if (!SpawningSphereProvider.hasSpawningSphereInDimension(Player.getDimensionId())) {
                                 CommandHelper.feedback(context, "bbor.commands.spawningSphere.notSet");
@@ -41,7 +41,7 @@ public class SpawningSphereCommand {
                             }
 
                             Counts counts = new Counts();
-                            World world = MinecraftClient.getInstance().world;
+                            Level world = Minecraft.getInstance().level;
                             final Integer safeLight = ConfigManager.spawnableBlocksSafeLight.get();
                             final BoundingBoxSpawningSphere sphere = SpawningSphereProvider.getSpawningSphere();
                             if (sphere != null) {
@@ -50,7 +50,7 @@ public class SpawningSphereCommand {
                             }
                             SpawningSphereProvider.calculateSpawnableSpacesCount(pos -> {
                                 counts.spawnable++;
-                                if (world.getLightLevel(LightType.SKY, pos) > safeLight) {
+                                if (world.getBrightness(LightLayer.SKY, pos) > safeLight) {
                                     counts.nightSpawnable++;
                                     if (sphere != null) sphere.getBlocksNightOnly().add(pos);
                                 } else {
@@ -67,7 +67,7 @@ public class SpawningSphereCommand {
         commandDispatcher.register(command);
     }
 
-    public static int setSphere(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+    public static int setSphere(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         SpawningSphereProvider.setSphere(Arguments.getPoint(context, ArgumentNames.POS).snapXZ(0.5d));
 
         CommandHelper.feedback(context, "bbor.commands.spawningSphere.set");

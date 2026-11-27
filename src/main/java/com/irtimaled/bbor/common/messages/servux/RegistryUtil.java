@@ -1,63 +1,61 @@
 package com.irtimaled.bbor.common.messages.servux;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.GeneratorOptionsHolder;
-import net.minecraft.registry.CombinedDynamicRegistries;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.ServerDynamicRegistryType;
-import net.minecraft.resource.DataConfiguration;
-import net.minecraft.resource.LifecycledResourceManager;
-import net.minecraft.resource.ResourcePackManager;
-import net.minecraft.resource.VanillaDataPackProvider;
-import net.minecraft.server.DataPackContents;
-import net.minecraft.server.SaveLoading;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.util.Util;
-import net.minecraft.world.gen.GeneratorOptions;
-import net.minecraft.world.gen.WorldPresets;
-import net.minecraft.world.level.WorldGenSettings;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import net.minecraft.Util;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.RegistryLayer;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.WorldLoader;
+import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 public class RegistryUtil {
-    static final DynamicRegistryManager.Immutable REGISTRY_MANAGER;
+    static final RegistryAccess.Frozen REGISTRY_MANAGER;
 
     static {
         final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
         try {
-            ResourcePackManager resourcePackManager = VanillaDataPackProvider.createClientManager();
-            SaveLoading.DataPacks dataPacks = new SaveLoading.DataPacks(resourcePackManager, DataConfiguration.SAFE_MODE, false, true);
-            SaveLoading.ServerConfig serverConfig = new SaveLoading.ServerConfig(dataPacks, CommandManager.RegistrationEnvironment.INTEGRATED, 2);
+            PackRepository resourcePackManager = ServerPacksSource.createVanillaTrustedRepository();
+            WorldLoader.PackConfig dataPacks = new WorldLoader.PackConfig(resourcePackManager, WorldDataConfiguration.DEFAULT, false, true);
+            WorldLoader.InitConfig serverConfig = new WorldLoader.InitConfig(dataPacks, Commands.CommandSelection.INTEGRATED, 2);
             // DO NOT CONVERT THIS TO LAMBDA DUE TO FREEZES
-            CompletableFuture<GeneratorOptionsHolder> completableFuture = SaveLoading.load(
+            CompletableFuture<WorldCreationContext> completableFuture = WorldLoader.load(
                     serverConfig,
-                    context -> new SaveLoading.LoadContext<>(
+                    context -> new WorldLoader.DataLoadOutput<>(
                             new WorldCreationSettings(
-                                    new WorldGenSettings(GeneratorOptions.createRandom(), WorldPresets.createDemoOptions(context.worldGenRegistryManager())), context.dataConfiguration()
+                                    new WorldGenSettings(WorldOptions.defaultWithRandomSeed(), WorldPresets.createNormalWorldDimensions(context.datapackWorldgen())), context.dataConfiguration()
                             ),
-                            context.dimensionsRegistryManager()
+                            context.datapackDimensions()
                     ),
-                    new SaveLoading.SaveApplierFactory<WorldCreationSettings, GeneratorOptionsHolder>() { // DO NOT CONVERT THIS TO LAMBDA DUE TO FREEZES
+                    new WorldLoader.ResultFactory<WorldCreationSettings, WorldCreationContext>() { // DO NOT CONVERT THIS TO LAMBDA DUE TO FREEZES
                         @Override
-                        public GeneratorOptionsHolder create(LifecycledResourceManager resourceManager, DataPackContents dataPackContents, CombinedDynamicRegistries<ServerDynamicRegistryType> combinedDynamicRegistries, WorldCreationSettings generatorOptions) {
+                        public WorldCreationContext create(CloseableResourceManager resourceManager, ReloadableServerResources dataPackContents, LayeredRegistryAccess<RegistryLayer> combinedDynamicRegistries, WorldCreationSettings generatorOptions) {
                             resourceManager.close();
-                            return new GeneratorOptionsHolder(generatorOptions.worldGenSettings(), combinedDynamicRegistries, dataPackContents, generatorOptions.dataConfiguration());
+                            return new WorldCreationContext(generatorOptions.worldGenSettings(), combinedDynamicRegistries, dataPackContents, generatorOptions.dataConfiguration());
                         }
                     },
-                    Util.getMainWorkerExecutor(),
+                    Util.backgroundExecutor(),
                     executorService
             );
-            final GeneratorOptionsHolder holder = completableFuture.join();
-            REGISTRY_MANAGER = holder.getCombinedRegistryManager();
+            final WorldCreationContext holder = completableFuture.join();
+            REGISTRY_MANAGER = holder.worldgenLoadContext();
         } finally {
             executorService.shutdown();
         }
     }
 
-    record WorldCreationSettings(WorldGenSettings worldGenSettings, DataConfiguration dataConfiguration) {
+    record WorldCreationSettings(WorldGenSettings worldGenSettings, WorldDataConfiguration dataConfiguration) {
     }
 
     public static void init() {

@@ -6,8 +6,8 @@ import com.irtimaled.bbor.client.providers.CustomLineProvider;
 import com.irtimaled.bbor.client.providers.CustomSphereProvider;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.command.CommandSource;
-import net.minecraft.server.command.CommandManager;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 
 public class CustomCommand {
     private static final String COMMAND = "bbor:custom";
@@ -16,13 +16,13 @@ public class CustomCommand {
     private static final String LINE = "line";
     private static final String SPHERE = "sphere";
 
-    public static void register(CommandDispatcher<CommandSource> commandDispatcher) {
-        LiteralArgumentBuilder command = CommandManager.literal(COMMAND)
+    public static void register(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
+        LiteralArgumentBuilder command = Commands.literal(COMMAND)
                 .then(BoxCommandBuilder.build(BOX))
                 .then(BeaconCommandBuilder.build(BEACON))
                 .then(LineCommandBuilder.build(LINE))
                 .then(SphereCommandBuilder.build(SPHERE))
-                .then(CommandManager.literal(ArgumentNames.CLEAR)
+                .then(Commands.literal(ArgumentNames.CLEAR)
                         .executes(context -> {
                             CustomBoxProvider.clear();
                             CustomBeaconProvider.clear();

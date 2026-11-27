@@ -15,28 +15,27 @@ import com.irtimaled.bbor.common.models.DimensionId;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.toast.SystemToast;
-import net.minecraft.client.toast.ToastManager;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockBox;
-import net.minecraft.world.gen.structure.Structure;
-
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.ToastManager;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class ServuxStructurePackets {
 
-    public static final Identifier CHANNEL = Identifier.tryParse("servux:structures");
+    public static final ResourceLocation CHANNEL = ResourceLocation.tryParse("servux:structures");
 
     public static final int PROTOCOL_VERSION = 1;
     public static final int PACKET_S2C_METADATA = 1;
@@ -60,7 +59,7 @@ public class ServuxStructurePackets {
         int id = reader.readVarInt();
         switch (id) {
             case PACKET_S2C_METADATA -> {
-                final NbtCompound nbt = reader.handle().readNbt();
+                final CompoundTag nbt = reader.handle().readNbt();
                 registered = nbt != null && nbt.getInt("version") == PROTOCOL_VERSION &&
                         nbt.getString("id").equals(CHANNEL.toString());
                 if (registered) timeout = nbt.getInt("timeout");
@@ -70,22 +69,22 @@ public class ServuxStructurePackets {
                     System.err.println("Received structure data on servux channel when not registered");
                     break;
                 }
-                if (MinecraftClient.getInstance().world == null) {
+                if (Minecraft.getInstance().level == null) {
                     System.err.println("Received structure data on servux channel when not in a world ???");
                     break;
                 }
-                final NbtCompound nbt = reader.handle().readNbt();
+                final CompoundTag nbt = reader.handle().readNbt();
                 if (nbt == null) {
                     System.err.println("Received invalid structure data on servux channel");
                     break;
                 }
-                NbtList structures = nbt.getList("Structures", NbtElement.COMPOUND_TYPE);
+                ListTag structures = nbt.getList("Structures", Tag.TAG_COMPOUND);
                 if (structures == null) {
                     System.err.println("Received invalid structure data on servux channel");
                     break;
                 }
-                for (NbtElement element : structures) {
-                    if (element instanceof NbtCompound compound) {
+                for (Tag element : structures) {
+                    if (element instanceof CompoundTag compound) {
                         final AddBoundingBoxReceived received = parseBoundingBox(compound);
                         if (received != null) EventBus.publish(received);
                     }
@@ -97,21 +96,21 @@ public class ServuxStructurePackets {
         }
     }
 
-    private static AddBoundingBoxReceived parseBoundingBox(NbtCompound nbt) {
+    private static AddBoundingBoxReceived parseBoundingBox(CompoundTag nbt) {
         final String structureId = nbt.getString("id");
 
-        final ClientWorld world = MinecraftClient.getInstance().world;
+        final ClientLevel world = Minecraft.getInstance().level;
         assert world != null;
         Structure structure = null;
         try {
-            final Optional<Registry<Structure>> networkStructures = world.getRegistryManager().getOptional(RegistryKeys.STRUCTURE);
+            final Optional<Registry<Structure>> networkStructures = world.registryAccess().lookup(Registries.STRUCTURE);
             if (networkStructures.isPresent()) {
-                structure = networkStructures.get().get(Identifier.tryParse(structureId));
+                structure = networkStructures.get().getValue(ResourceLocation.tryParse(structureId));
             }
             if (structure == null) {
-                final Optional<? extends Registry<Structure>> dynamicStructures = RegistryUtil.REGISTRY_MANAGER.getOptional(RegistryKeys.STRUCTURE);
+                final Optional<? extends Registry<Structure>> dynamicStructures = RegistryUtil.REGISTRY_MANAGER.lookup(Registries.STRUCTURE);
                 if (dynamicStructures.isPresent()) {
-                    structure = dynamicStructures.get().get(Identifier.tryParse(structureId));
+                    structure = dynamicStructures.get().getValue(ResourceLocation.tryParse(structureId));
                 }
             }
         } catch (Throwable t) {
@@ -120,10 +119,10 @@ public class ServuxStructurePackets {
 
         if (structure == null) {
             if (resolveFailures.add(structureId)) {
-                final ToastManager toastManager = MinecraftClient.getInstance().getToastManager();
+                final ToastManager toastManager = Minecraft.getInstance().getToastManager();
                 if (toastManager != null) {
-                    toastManager.add(SystemToast.create(MinecraftClient.getInstance(), SystemToast.Type.WORLD_ACCESS_FAILURE,
-                            Text.literal(I18n.translate("bbor.notice.error")), Text.literal(I18n.translate("bbor.notice.structure_resolve_failure_servux", structureId))));
+                    toastManager.addToast(SystemToast.multiline(Minecraft.getInstance(), SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
+                            Component.literal(I18n.get("bbor.notice.error")), Component.literal(I18n.get("bbor.notice.structure_resolve_failure_servux", structureId))));
                 }
             }
             System.err.println("Failed to resolve structure %s from servux server, outer box may be inaccurate".formatted(structureId));
@@ -133,35 +132,35 @@ public class ServuxStructurePackets {
 //        System.out.println("BBOR: Received %s from servux".formatted(structureId));
 
         Set<AbstractBoundingBox> boundingBoxes = new HashSet<>();
-        BlockBox outerBox = null;
+        BoundingBox outerBox = null;
 
-        NbtList pieces = nbt.getList("Children", NbtElement.COMPOUND_TYPE);
-        for (NbtElement piece : pieces) {
-            if (piece instanceof NbtCompound pieceCompound) {
-                BlockBox blockBox = createBlockBox(pieceCompound.getIntArray("BB"));
+        ListTag pieces = nbt.getList("Children", Tag.TAG_COMPOUND);
+        for (Tag piece : pieces) {
+            if (piece instanceof CompoundTag pieceCompound) {
+                BoundingBox blockBox = createBlockBox(pieceCompound.getIntArray("BB"));
                 if (outerBox == null) outerBox = blockBox;
-                else outerBox.encompass(blockBox);
+                else outerBox.encapsulate(blockBox);
                 boundingBoxes.add(
                         BoundingBoxCuboid.from(
-                                new Coords(blockBox.getMinX(), blockBox.getMinY(), blockBox.getMinZ()),
-                                new Coords(blockBox.getMaxX(), blockBox.getMaxY(), blockBox.getMaxZ()),
+                                new Coords(blockBox.minX(), blockBox.minY(), blockBox.minZ()),
+                                new Coords(blockBox.maxX(), blockBox.maxY(), blockBox.maxZ()),
                                 boundingBoxType
                         )
                 );
             }
         }
 
-        if (structure != null) outerBox = structure.expandBoxIfShouldAdaptNoise(outerBox);
+        if (structure != null) outerBox = structure.adjustBoundingBox(outerBox);
 
         if (boundingBoxes.size() == 0) {
             return null;
         } else {
             return new AddBoundingBoxReceived(
                     BoundingBoxCache.Type.REMOTE_SERVUX,
-                    DimensionId.from(world.getRegistryKey()),
+                    DimensionId.from(world.dimension()),
                     BoundingBoxCuboid.from(
-                            new Coords(outerBox.getMinX(), outerBox.getMinY(), outerBox.getMinZ()),
-                            new Coords(outerBox.getMaxX(), outerBox.getMaxY(), outerBox.getMaxZ()),
+                            new Coords(outerBox.minX(), outerBox.minY(), outerBox.minZ()),
+                            new Coords(outerBox.maxX(), outerBox.maxY(), outerBox.maxZ()),
                             boundingBoxType
                     ),
                     boundingBoxes
@@ -169,11 +168,11 @@ public class ServuxStructurePackets {
         }
     }
 
-    private static BlockBox createBlockBox(int[] compound) {
+    private static BoundingBox createBlockBox(int[] compound) {
         if (compound.length == 6)
-            return new BlockBox(compound[0], compound[1], compound[2], compound[3], compound[4], compound[5]);
+            return new BoundingBox(compound[0], compound[1], compound[2], compound[3], compound[4], compound[5]);
         else
-            return new BlockBox(0, 0, 0, 0, 0, 0);
+            return new BoundingBox(0, 0, 0, 0, 0, 0);
     }
 
 }

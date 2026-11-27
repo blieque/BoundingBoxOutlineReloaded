@@ -1,24 +1,23 @@
 package com.irtimaled.bbor.client.gui;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.text.Text;
-
 import java.awt.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.network.chat.Component;
 
-abstract class AbstractControl extends PressableWidget implements IControl {
+abstract class AbstractControl extends AbstractButton implements IControl {
     private static final int PADDING = 4;
-    protected final MinecraftClient minecraft;
+    protected final Minecraft minecraft;
 
     AbstractControl(int x, int y, int width, String name) {
-        super(x, y, width, 20, Text.literal(name));
-        this.minecraft = MinecraftClient.getInstance();
+        super(x, y, width, 20, Component.literal(name));
+        this.minecraft = Minecraft.getInstance();
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
         super.render(ctx, mouseX, mouseY, 0f);
     }
 
@@ -30,12 +29,12 @@ abstract class AbstractControl extends PressableWidget implements IControl {
         return this.width + PADDING;
     }
 
-    public void drawMessage(DrawContext ctx, TextRenderer textRenderer, int color) {
+    public void renderString(GuiGraphics ctx, Font textRenderer, int color) {
         if (active) renderBackground(ctx);
-        super.drawMessage(ctx, textRenderer, color);
+        super.renderString(ctx, textRenderer, color);
     }
 
-    protected void renderBackground(DrawContext ctx) {
+    protected void renderBackground(GuiGraphics ctx) {
     }
 
     @Override
@@ -50,7 +49,7 @@ abstract class AbstractControl extends PressableWidget implements IControl {
                 lowerString.contains(" " + lowerValue);
     }
 
-    void drawRectangle(DrawContext ctx, int left, int top, int right, int bottom, Color color) {
+    void drawRectangle(GuiGraphics ctx, int left, int top, int right, int bottom, Color color) {
         ctx.fill(left, top, right, bottom, color.getRGB());
     }
 

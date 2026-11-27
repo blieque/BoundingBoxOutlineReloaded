@@ -1,7 +1,7 @@
 classTweaker v1 named
 
-accessible    class    net/minecraft/client/world/ClientChunkManager$ClientChunkMap
+accessible    class    net/minecraft/client/multiplayer/ClientChunkCache$Storage
 
-extendable    class    net/minecraft/structure/StructureStart
-extendable    class    net/minecraft/world/biome/Biome
-accessible    field    net/minecraft/client/gui/screen/Screen INWORLD_MENU_BACKGROUND_TEXTURE Lnet/minecraft/util/Identifier;
+extendable    class    net/minecraft/world/level/levelgen/structure/StructureStart
+extendable    class    net/minecraft/world/level/biome/Biome
+accessible    field    net/minecraft/client/gui/screens/Screen INWORLD_MENU_BACKGROUND Lnet/minecraft/resources/Identifier;

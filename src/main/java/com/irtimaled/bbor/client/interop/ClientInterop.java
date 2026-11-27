@@ -13,25 +13,25 @@ import com.irtimaled.bbor.client.providers.SlimeChunkProvider;
 import com.irtimaled.bbor.common.EventBus;
 import com.irtimaled.bbor.common.TypeHelper;
 import com.irtimaled.bbor.common.models.DimensionId;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.command.CommandSource;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.text.Texts;
-import net.minecraft.text.TranslatableTextContent;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 public class ClientInterop {
     public static void disconnectedFromRemoteServer() {
@@ -40,27 +40,27 @@ public class ClientInterop {
         EventBus.publish(new DisconnectedFromRemoteServer());
     }
 
-    public static void render(MatrixStack matrixStack, ClientPlayerEntity player) {
-        ClientRenderer.render(matrixStack, DimensionId.from(player.getEntityWorld().getRegistryKey()));
+    public static void render(PoseStack matrixStack, LocalPlayer player) {
+        ClientRenderer.render(matrixStack, DimensionId.from(player.getCommandSenderWorld().dimension()));
     }
 
     public static boolean interceptCommandUsage(String message) {
         if (message.startsWith("bbor:")) {
-            ClientPlayNetworkHandler connection = MinecraftClient.getInstance().getNetworkHandler();
+            ClientPacketListener connection = Minecraft.getInstance().getConnection();
             if (connection != null) {
-                CommandDispatcher<CommandSource> commandDispatcher = connection.getCommandDispatcher();
-                World world = MinecraftClient.getInstance().player.getWorld();
-                if (world instanceof ServerWorld serverWorld) {
-                    ServerCommandSource commandSource = MinecraftClient.getInstance().player.getCommandSource(serverWorld);
+                CommandDispatcher<SharedSuggestionProvider> commandDispatcher = connection.getCommands();
+                Level world = Minecraft.getInstance().player.level();
+                if (world instanceof ServerLevel serverWorld) {
+                    CommandSourceStack commandSource = Minecraft.getInstance().player.createCommandSourceStackForNameResolution(serverWorld);
                     try {
                         commandDispatcher.execute(message, commandSource);
                     } catch (CommandSyntaxException exception) {
-                        commandSource.sendError(Texts.toText(exception.getRawMessage()));
+                        commandSource.sendFailure(ComponentUtils.fromMessage(exception.getRawMessage()));
                         if (exception.getInput() != null && exception.getCursor() >= 0) {
 
-                            MutableText suggestion = Text.literal("")
-                                    .formatted(Formatting.GRAY)
-                                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, message)));
+                            MutableComponent suggestion = Component.literal("")
+                                    .withStyle(ChatFormatting.GRAY)
+                                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, message)));
                             int textLength = Math.min(exception.getInput().length(), exception.getCursor());
                             if (textLength > 10) {
                                 suggestion.append("...");
@@ -68,13 +68,13 @@ public class ClientInterop {
 
                             suggestion.append(exception.getInput().substring(Math.max(0, textLength - 10), textLength));
                             if (textLength < exception.getInput().length()) {
-                                suggestion.append(Text.literal(exception.getInput().substring(textLength))
-                                        .formatted(Formatting.RED, Formatting.UNDERLINE));
+                                suggestion.append(Component.literal(exception.getInput().substring(textLength))
+                                        .withStyle(ChatFormatting.RED, ChatFormatting.UNDERLINE));
                             }
 
-                            suggestion.append(Text.translatable("command.context.here")
-                                    .formatted(Formatting.RED, Formatting.ITALIC));
-                            commandSource.sendError(suggestion);
+                            suggestion.append(Component.translatable("command.context.here")
+                                    .withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
+                            commandSource.sendFailure(suggestion);
                         }
                     }
                 }
@@ -89,11 +89,11 @@ public class ClientInterop {
     }
 
     public static int getRenderDistanceChunks() {
-        return MinecraftClient.getInstance().options.getViewDistance().getValue();
+        return Minecraft.getInstance().options.renderDistance().get();
     }
 
-    public static void handleSeedMessage(Text chatComponent) {
-        TypeHelper.doIfType(chatComponent, TranslatableTextContent.class, message -> {
+    public static void handleSeedMessage(Component chatComponent) {
+        TypeHelper.doIfType(chatComponent, TranslatableContents.class, message -> {
             if (!message.getKey().equals("commands.seed.success")) return;
 
             try {
@@ -104,7 +104,7 @@ public class ClientInterop {
         });
     }
 
-    public static void registerClientCommands(CommandDispatcher<CommandSource> commandDispatcher) {
+    public static void registerClientCommands(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
         SeedCommand.register(commandDispatcher);
         SpawningSphereCommand.register(commandDispatcher);
         CustomCommand.register(commandDispatcher);
@@ -124,7 +124,7 @@ public class ClientInterop {
 
     public static void saveLoaded(String fileName, long seed) {
         displayScreen(null);
-        MinecraftClient.getInstance().mouse.lockCursor();
+        Minecraft.getInstance().mouseHandler.grabMouse();
 
         clearStructures();
 
@@ -138,10 +138,10 @@ public class ClientInterop {
     }
 
     public static void displayScreen(Screen screen) {
-        MinecraftClient.getInstance().setScreen(screen);
+        Minecraft.getInstance().setScreen(screen);
     }
 
     public static long getGameTime() {
-        return MinecraftClient.getInstance().world.getTime();
+        return Minecraft.getInstance().level.getGameTime();
     }
 }

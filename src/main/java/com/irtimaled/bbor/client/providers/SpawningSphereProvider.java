@@ -8,13 +8,12 @@ import com.irtimaled.bbor.client.models.BoundingBoxSpawningSphere;
 import com.irtimaled.bbor.client.models.Point;
 import com.irtimaled.bbor.common.BoundingBoxType;
 import com.irtimaled.bbor.common.models.DimensionId;
-import net.minecraft.client.MinecraftClient;
-
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 
 public class SpawningSphereProvider implements IBoundingBoxProvider<BoundingBoxSpawningSphere>, ICachingProvider {
-    public static final MinecraftClient minecraft = MinecraftClient.getInstance();
+    public static final Minecraft minecraft = Minecraft.getInstance();
     private static Long lastGameTime = null;
 
     private static Set<BoundingBoxSpawningSphere> lastBoundingBox = null;

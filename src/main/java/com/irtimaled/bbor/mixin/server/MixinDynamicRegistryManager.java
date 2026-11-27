@@ -1,9 +1,9 @@
 package com.irtimaled.bbor.mixin.server;
 
-import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.core.RegistryAccess;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(DynamicRegistryManager.class)
+@Mixin(RegistryAccess.class)
 public interface MixinDynamicRegistryManager {
 
 //    @Shadow <E> Optional<? extends Registry<E>> getOptional(RegistryKey<? extends Registry<? extends E>> key);

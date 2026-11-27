@@ -1,10 +1,9 @@
 package com.irtimaled.bbor.client.gui;
 
-import net.minecraft.client.gui.Element;
-
 import java.util.List;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 
-public interface IControlSet extends IFocusableControl, Element {
+public interface IControlSet extends IFocusableControl, GuiEventListener {
     List<? extends IControl> controls();
 
     IControl getFocused();

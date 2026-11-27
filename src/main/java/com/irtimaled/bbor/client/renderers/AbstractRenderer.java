@@ -6,10 +6,9 @@ import com.irtimaled.bbor.client.models.Point;
 import com.irtimaled.bbor.common.MathHelper;
 import com.irtimaled.bbor.common.models.AbstractBoundingBox;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-
 import java.awt.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 
 public abstract class AbstractRenderer<T extends AbstractBoundingBox> {
     private static final double TAU = 6.283185307179586D;
@@ -17,7 +16,7 @@ public abstract class AbstractRenderer<T extends AbstractBoundingBox> {
     private static final double PI = TAU / 2D;
     public static final double THETA_SEGMENT = PHI_SEGMENT / 2D;
 
-    private static final Box ORIGIN_BOX = new Box(BlockPos.ORIGIN);
+    private static final AABB ORIGIN_BOX = new AABB(BlockPos.ZERO);
 
     public abstract void render(RenderingContext ctx, T boundingBox);
 
@@ -103,7 +102,7 @@ public abstract class AbstractRenderer<T extends AbstractBoundingBox> {
     }
 
     private void renderFilledSphere(RenderingContext ctx, Point center, double radius, Color color) {
-        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new Box(BlockPos.ofFloored(center.getX(), center.getY(), center.getZ())).expand(radius))))
+        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new AABB(BlockPos.containing(center.getX(), center.getY(), center.getZ())).inflate(radius))))
             return;
 
 //        double offset = ((radius - (int) radius) == 0) ? center.getY() - (int) center.getY() : 0;
@@ -170,7 +169,7 @@ public abstract class AbstractRenderer<T extends AbstractBoundingBox> {
     }
 
     private void renderLineSphere(RenderingContext ctx, Point center, double radius, Color color) {
-        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new Box(BlockPos.ofFloored(center.getX(), center.getY(), center.getZ())).expand(radius))))
+        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new AABB(BlockPos.containing(center.getX(), center.getY(), center.getZ())).inflate(radius))))
             return;
 
         double offset = ((radius - (int) radius) == 0) ? center.getY() - (int) center.getY() : 0;
@@ -211,7 +210,7 @@ public abstract class AbstractRenderer<T extends AbstractBoundingBox> {
     }
 
     private void renderDotSphere(RenderingContext ctx, Point center, double radius, Color color) {
-        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new Box(BlockPos.ofFloored(center.getX(), center.getY(), center.getZ())).expand(radius))))
+        if (!ConfigManager.asyncBuilding.get() && ((ConfigManager.fastRender.get() >= 1) && !RenderCulling.isVisibleCulling(new AABB(BlockPos.containing(center.getX(), center.getY(), center.getZ())).inflate(radius))))
             return;
 
         for (double phi = 0.0D; phi < TAU; phi += PHI_SEGMENT) {

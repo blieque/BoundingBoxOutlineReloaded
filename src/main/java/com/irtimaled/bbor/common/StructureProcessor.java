@@ -8,13 +8,12 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
-import net.minecraft.structure.StructurePiece;
-import net.minecraft.structure.StructureStart;
-import net.minecraft.util.math.BlockBox;
-
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 public class StructureProcessor {
     public static final Object mutex = new Object();
@@ -42,22 +41,22 @@ public class StructureProcessor {
         } catch (Throwable ignored) {
         }
 
-        BlockBox bb = ((IStructureStart) structureStart).getBoundingBox1();
+        BoundingBox bb = ((IStructureStart) structureStart).getBoundingBox1();
         if (bb == null) return;
 
         AbstractBoundingBox boundingBox = buildStructure(bb, type);
         if (boundingBoxCache.isCached(boundingBox)) return;
 
         Set<AbstractBoundingBox> structureBoundingBoxes = new HashSet<>();
-        for (StructurePiece structureComponent : structureStart.getChildren()) {
+        for (StructurePiece structureComponent : structureStart.getPieces()) {
             structureBoundingBoxes.add(buildStructure(structureComponent.getBoundingBox(), type));
         }
         boundingBoxCache.addBoundingBoxes(boundingBox, structureBoundingBoxes);
     }
 
-    private AbstractBoundingBox buildStructure(BlockBox bb, BoundingBoxType type) {
-        Coords min = new Coords(bb.getMinX(), bb.getMinY(), bb.getMinZ());
-        Coords max = new Coords(bb.getMaxX(), bb.getMaxY(), bb.getMaxZ());
+    private AbstractBoundingBox buildStructure(BoundingBox bb, BoundingBoxType type) {
+        Coords min = new Coords(bb.minX(), bb.minY(), bb.minZ());
+        Coords max = new Coords(bb.maxX(), bb.maxY(), bb.maxZ());
         return BoundingBoxCuboid.from(min, max, type);
     }
 

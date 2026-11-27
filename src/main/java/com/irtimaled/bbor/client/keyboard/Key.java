@@ -1,7 +1,6 @@
 package com.irtimaled.bbor.client.keyboard;
 
-import net.minecraft.client.util.InputUtil;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -78,8 +77,8 @@ public class Key {
     }
 
     public Key register(String keyName) {
-        InputUtil.Key input = InputUtil.fromTranslationKey(keyName);
-        Key key = new Key(input.getCode());
+        InputConstants.Key input = InputConstants.getKey(keyName);
+        Key key = new Key(input.getValue());
         subKeys.add(key);
         return key;
     }

@@ -12,13 +12,12 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.random.ChunkRandom;
-
 import java.util.Objects;
 import java.util.stream.Collectors;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 public class SlimeChunkProvider implements IBoundingBoxProvider<BoundingBoxSlimeChunk>, ICachingProvider {
     private static final double CHUNK_SIZE = 16d;
@@ -35,11 +34,11 @@ public class SlimeChunkProvider implements IBoundingBoxProvider<BoundingBoxSlime
 
     static {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            chunks.put(ChunkPos.toLong(event.x(), event.z()), getSlimeChunkBox(event.x(), event.z()));
+            chunks.put(ChunkPos.asLong(event.x(), event.z()), getSlimeChunkBox(event.x(), event.z()));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            chunks.remove(ChunkPos.toLong(event.x(), event.z()));
+            chunks.remove(ChunkPos.asLong(event.x(), event.z()));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -49,14 +48,14 @@ public class SlimeChunkProvider implements IBoundingBoxProvider<BoundingBoxSlime
     }
 
     private static boolean isSlimeChunk(int chunkX, int chunkZ) {
-        return seed != null && ChunkRandom.getSlimeRandom(chunkX, chunkZ, seed, 987234911L).nextInt(10) == 0;
+        return seed != null && WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, seed, 987234911L).nextInt(10) == 0;
     }
 
     private static void recalculateSlimeChunks() {
         synchronized (SlimeChunkProvider.class) {
             for (Long2ObjectMap.Entry<BoundingBoxSlimeChunk> entry : chunks.long2ObjectEntrySet()) {
-                final int chunkX = ChunkPos.getPackedX(entry.getLongKey());
-                final int chunkZ = ChunkPos.getPackedZ(entry.getLongKey());
+                final int chunkX = ChunkPos.getX(entry.getLongKey());
+                final int chunkZ = ChunkPos.getZ(entry.getLongKey());
                 entry.setValue(getSlimeChunkBox(chunkX, chunkZ));
             }
         }
@@ -65,10 +64,10 @@ public class SlimeChunkProvider implements IBoundingBoxProvider<BoundingBoxSlime
 
     private static BoundingBoxSlimeChunk getSlimeChunkBox(int chunkX, int chunkZ) {
         if (isSlimeChunk(chunkX, chunkZ)) {
-            final ClientWorld world = MinecraftClient.getInstance().world;
+            final ClientLevel world = Minecraft.getInstance().level;
             final int minimumY;
             if (world != null) {
-                minimumY = world.getDimension().minY();
+                minimumY = world.dimensionType().minY();
             } else {
                 minimumY = 0;
             }

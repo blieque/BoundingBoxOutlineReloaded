@@ -12,10 +12,10 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 
 public class MobSpawnerProvider implements IBoundingBoxProvider<BoundingBoxMobSpawner> {
 
@@ -30,7 +30,7 @@ public class MobSpawnerProvider implements IBoundingBoxProvider<BoundingBoxMobSp
             updateOrCreateMobSpawner(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.toLong(ChunkSectionPos.getSectionCoord(event.x()), ChunkSectionPos.getSectionCoord(event.z())));
+            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -40,9 +40,9 @@ public class MobSpawnerProvider implements IBoundingBoxProvider<BoundingBoxMobSp
     }
 
     public static void updateOrCreateMobSpawner(BlockEntity blockEntity) {
-        if (blockEntity instanceof MobSpawnerBlockEntity mobSpawner) {
-            final long key = ChunkPos.toLong(blockEntity.getPos());
-            Coords coords = new Coords(mobSpawner.getPos());
+        if (blockEntity instanceof SpawnerBlockEntity mobSpawner) {
+            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
+            Coords coords = new Coords(mobSpawner.getBlockPos());
             boxes.put(key, BoundingBoxMobSpawner.from(coords));
             updateCopy();
         }

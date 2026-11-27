@@ -1,12 +1,11 @@
 package com.irtimaled.bbor.client;
 
 import com.irtimaled.bbor.client.config.ConfigManager;
-import net.minecraft.client.render.Frustum;
-import net.minecraft.util.math.Box;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.AABB;
 
 public class RenderCulling {
 
@@ -66,7 +65,7 @@ public class RenderCulling {
         return list;
     }
 
-    private static boolean cullFrustum(Box box) {
+    private static boolean cullFrustum(AABB box) {
         final Frustum frustum = RenderCulling.frustum;
         if (frustum != null) {
             return frustum.isVisible(box);
@@ -76,10 +75,10 @@ public class RenderCulling {
     }
 
     public static boolean isVisibleCulling(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        return isVisibleCulling(new Box(minX, minY, minZ, maxX, maxY, maxZ));
+        return isVisibleCulling(new AABB(minX, minY, minZ, maxX, maxY, maxZ));
     }
 
-    public static boolean isVisibleCulling(Box box) {
+    public static boolean isVisibleCulling(AABB box) {
         final boolean cullResult = cullFrustum(box);
         totalCount.incrementAndGet();
         if (!cullResult) culledCount.incrementAndGet();

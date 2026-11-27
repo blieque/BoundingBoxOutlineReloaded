@@ -8,11 +8,10 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.command.CommandSource;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-
 import java.util.function.Function;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 
 public class ConfigCommand {
     private static final String COMMAND = "bbor:config";
@@ -22,8 +21,8 @@ public class ConfigCommand {
     private static final String VALUE = "value";
     private static final String RESET = "reset";
 
-    public static void register(CommandDispatcher<CommandSource> commandDispatcher) {
-        LiteralArgumentBuilder command = CommandManager.literal(COMMAND)
+    public static void register(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
+        LiteralArgumentBuilder command = Commands.literal(COMMAND)
                 .then(buildCommands(GET, ConfigCommand::getCommandForSetting))
                 .then(buildCommands(ArgumentNames.SET, ConfigCommand::setCommandForSetting))
                 .then(buildCommands(RESET, ConfigCommand::resetCommandForSetting)
@@ -32,12 +31,12 @@ public class ConfigCommand {
                             ConfigManager.saveConfig();
                             return 0;
                         }))
-                .then(CommandManager.literal(SAVE)
+                .then(Commands.literal(SAVE)
                         .executes(context -> {
                             ConfigManager.saveConfig();
                             return 0;
                         }))
-                .then(CommandManager.literal(SHOW_GUI)
+                .then(Commands.literal(SHOW_GUI)
                         .executes(context -> {
                             SettingsScreen.show();
                             return 0;
@@ -46,8 +45,8 @@ public class ConfigCommand {
         commandDispatcher.register(command);
     }
 
-    private static LiteralArgumentBuilder<ServerCommandSource> resetCommandForSetting(Setting<?> setting) {
-        return CommandManager.literal(setting.getName())
+    private static LiteralArgumentBuilder<CommandSourceStack> resetCommandForSetting(Setting<?> setting) {
+        return Commands.literal(setting.getName())
                 .executes(context -> {
                     setting.reset();
                     ConfigManager.saveConfig();
@@ -55,27 +54,27 @@ public class ConfigCommand {
                 });
     }
 
-    private interface CommandBuilder extends Function<Setting<?>, LiteralArgumentBuilder<ServerCommandSource>> {
+    private interface CommandBuilder extends Function<Setting<?>, LiteralArgumentBuilder<CommandSourceStack>> {
     }
 
-    private static LiteralArgumentBuilder<ServerCommandSource> buildCommands(String commandName, CommandBuilder commandBuilder) {
-        LiteralArgumentBuilder<ServerCommandSource> command = CommandManager.literal(commandName);
+    private static LiteralArgumentBuilder<CommandSourceStack> buildCommands(String commandName, CommandBuilder commandBuilder) {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(commandName);
         for (Setting<?> setting : ConfigManager.getSettings()) {
             command.then(commandBuilder.apply(setting));
         }
         return command;
     }
 
-    private static LiteralArgumentBuilder<ServerCommandSource> getCommandForSetting(Setting<?> setting) {
-        return CommandManager.literal(setting.getName())
+    private static LiteralArgumentBuilder<CommandSourceStack> getCommandForSetting(Setting<?> setting) {
+        return Commands.literal(setting.getName())
                 .executes(context -> {
                     CommandHelper.feedback(context, "%s: %s", setting.getName(), setting.get());
                     return 0;
                 });
     }
 
-    private static LiteralArgumentBuilder<ServerCommandSource> setCommandForSetting(Setting<?> setting) {
-        LiteralArgumentBuilder<ServerCommandSource> command = CommandManager.literal(setting.getName());
+    private static LiteralArgumentBuilder<CommandSourceStack> setCommandForSetting(Setting<?> setting) {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(setting.getName());
         switch (setting.getType()) {
             case 'B':
                 buildSetSettingCommand(command, (Setting<Boolean>) setting, Arguments.bool(), Boolean.class);
@@ -93,18 +92,18 @@ public class ConfigCommand {
         return command;
     }
 
-    private static <T> void buildSetSettingCommand(LiteralArgumentBuilder<ServerCommandSource> command,
+    private static <T> void buildSetSettingCommand(LiteralArgumentBuilder<CommandSourceStack> command,
                                                    Setting<T> setting, ArgumentType<T> argument, Class<T> clazz) {
-        Command<ServerCommandSource> setSettingCommand = context -> {
+        Command<CommandSourceStack> setSettingCommand = context -> {
             setting.set(context.getArgument(VALUE, clazz));
             if (CommandHelper.lastNodeIsLiteral(context, SAVE)) {
                 ConfigManager.saveConfig();
             }
             return 0;
         };
-        command.then(CommandManager.argument(VALUE, argument)
+        command.then(Commands.argument(VALUE, argument)
                 .executes(setSettingCommand)
-                .then(CommandManager.literal(SAVE)
+                .then(Commands.literal(SAVE)
                         .executes(setSettingCommand)));
     }
 }

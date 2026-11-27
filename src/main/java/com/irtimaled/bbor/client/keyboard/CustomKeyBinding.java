@@ -1,9 +1,9 @@
 package com.irtimaled.bbor.client.keyboard;
 
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 
-class CustomKeyBinding extends KeyBinding {
+class CustomKeyBinding extends KeyMapping {
     private final Key key;
 
     CustomKeyBinding(String description, int keyCode) {
@@ -12,9 +12,9 @@ class CustomKeyBinding extends KeyBinding {
     }
 
     @Override
-    public void setBoundKey(InputUtil.Key input) {
-        super.setBoundKey(input);
-        int keyCode = input.getCode();
+    public void setKey(InputConstants.Key input) {
+        super.setKey(input);
+        int keyCode = input.getValue();
         key.updateKeyCode(keyCode);
     }
 
