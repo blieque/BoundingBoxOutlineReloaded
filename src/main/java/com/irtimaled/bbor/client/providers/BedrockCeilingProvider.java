@@ -74,14 +74,14 @@ public class BedrockCeilingProvider implements IBoundingBoxProvider<BoundingBoxB
 
     {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            this.chunks.put(ChunkPos.asLong(event.x(), event.z()), new BedrockChunk(event.x(), event.z()));
+            this.chunks.put(ChunkPos.pack(event.x(), event.z()), new BedrockChunk(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            this.chunks.remove(ChunkPos.asLong(event.x(), event.z()));
+            this.chunks.remove(ChunkPos.pack(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
             if (event.y() >= 123) {
-                BedrockChunk chunk = this.chunks.get(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
+                BedrockChunk chunk = this.chunks.get(ChunkPos.pack(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
                 if (chunk != null) {
                     chunk.findBoxFromBlockState(event.x(), event.z());
                 }
@@ -106,7 +106,7 @@ public class BedrockCeilingProvider implements IBoundingBoxProvider<BoundingBoxB
 
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.asLong(chunkX, chunkZ);
+                long key = ChunkPos.pack(chunkX, chunkZ);
                 BedrockChunk chunk = chunks.get(key);
                 if (chunk == null) continue;
                 for (BoundingBoxBedrockCeiling box : chunk.getBlocks()) {

@@ -40,11 +40,11 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
             if (queuedUpdateChunks.isEmpty()) return;
             pos = queuedUpdateChunks.removeFirst();
         }
-        final SpawnableBlocksChunk chunk = chunks.get(pos.toLong());
+        final SpawnableBlocksChunk chunk = chunks.get(pos.pack());
         if (chunk != null) {
             chunk.findBoxesFromBlockState(pos.getMinBlockX(), pos.getMinBlockZ());
         } else {
-            chunks.put(pos.toLong(), new SpawnableBlocksChunk(pos.x, pos.z));
+            chunks.put(pos.pack(), new SpawnableBlocksChunk(pos.x(), pos.z()));
         }
     }
 
@@ -117,7 +117,7 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
                 queuedUpdateChunks.remove(new ChunkPos(event.x(), event.z()));
             }
             dirtyPoses.remove(new ChunkPos(event.x(), event.z()));
-            chunks.remove(ChunkPos.asLong(event.x(), event.z()));
+            chunks.remove(ChunkPos.pack(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
             for (int x = -1; x <= 1; x ++) {
@@ -140,7 +140,7 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
             final LongIterator iterator = chunks.keySet().iterator();
             while (iterator.hasNext()) {
                 final long key = iterator.nextLong();
-                final ChunkPos pos = new ChunkPos(key);
+                final ChunkPos pos = ChunkPos.unpack(key);
                 dirtyPoses.add(pos);
             }
         }
@@ -173,7 +173,7 @@ public class SpawnableBlocksProvider implements IBoundingBoxProvider<BoundingBox
         ObjectArrayList<ChunkPos> pendingPoses = new ObjectArrayList<>();
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.asLong(chunkX, chunkZ);
+                long key = ChunkPos.pack(chunkX, chunkZ);
                 SpawnableBlocksChunk chunk = chunks.get(key);
                 final ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                 if (chunk == null || dirtyPoses.remove(pos)) {

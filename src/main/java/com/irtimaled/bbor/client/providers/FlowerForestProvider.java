@@ -69,13 +69,13 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
 
     {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            this.chunks.put(ChunkPos.asLong(event.x(), event.z()), new FlowerForestChunk(event.x(), event.z()));
+            this.chunks.put(ChunkPos.pack(event.x(), event.z()), new FlowerForestChunk(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            this.chunks.remove(ChunkPos.asLong(event.x(), event.z()));
+            this.chunks.remove(ChunkPos.pack(event.x(), event.z()));
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockChangeEvent.class, event -> {
-            FlowerForestChunk chunk = this.chunks.get(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
+            FlowerForestChunk chunk = this.chunks.get(ChunkPos.pack(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             if (chunk != null) {
                 final BoundingBoxFlowerForest box = chunk.boxes[FlowerForestChunk.getIndex(event.x(), event.z())];
                 if (box == null || box.getCoords().getY() > event.y() - 5) {
@@ -104,7 +104,7 @@ public class FlowerForestProvider implements IBoundingBoxProvider<BoundingBoxFlo
 //        Integer renderDistance = ConfigManager.flowerForestsRenderDistance.get();
         for (int chunkX = playerChunkX - renderDistanceChunks; chunkX <= playerChunkX + renderDistanceChunks; chunkX++) {
             for (int chunkZ = playerChunkZ - renderDistanceChunks; chunkZ <= playerChunkZ + renderDistanceChunks; chunkZ++) {
-                long key = ChunkPos.asLong(chunkX, chunkZ);
+                long key = ChunkPos.pack(chunkX, chunkZ);
                 FlowerForestChunk chunk = chunks.get(key);
                 if (chunk == null) continue;
                 for (BoundingBoxFlowerForest box : chunk.getBlocks()) {

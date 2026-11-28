@@ -3,7 +3,7 @@ package com.irtimaled.bbor.client.gui;
 import java.awt.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.network.chat.Component;
 
@@ -17,8 +17,8 @@ abstract class AbstractControl extends AbstractButton implements IControl {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
-        super.render(ctx, mouseX, mouseY, 0f);
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
+        super.extractRenderState(ctx, mouseX, mouseY, 0f);
     }
 
     public int getControlHeight() {
@@ -29,12 +29,12 @@ abstract class AbstractControl extends AbstractButton implements IControl {
         return this.width + PADDING;
     }
 
-    public void renderString(GuiGraphics ctx, Font textRenderer, int color) {
+    public void renderString(GuiGraphicsExtractor ctx, Font textRenderer, int color) {
         if (active) renderBackground(ctx);
         super.renderString(ctx, textRenderer, color);
     }
 
-    protected void renderBackground(GuiGraphics ctx) {
+    protected void renderBackground(GuiGraphicsExtractor ctx) {
     }
 
     @Override
@@ -49,7 +49,7 @@ abstract class AbstractControl extends AbstractButton implements IControl {
                 lowerString.contains(" " + lowerValue);
     }
 
-    void drawRectangle(GuiGraphics ctx, int left, int top, int right, int bottom, Color color) {
+    void drawRectangle(GuiGraphicsExtractor ctx, int left, int top, int right, int bottom, Color color) {
         ctx.fill(left, top, right, bottom, color.getRGB());
     }
 
@@ -59,6 +59,6 @@ abstract class AbstractControl extends AbstractButton implements IControl {
     }
 
     @Override
-    public void onPress() {
+    public void press() {
     }
 }

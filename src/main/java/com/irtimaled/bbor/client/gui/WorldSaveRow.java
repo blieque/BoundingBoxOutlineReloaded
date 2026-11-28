@@ -4,9 +4,9 @@ import com.google.common.hash.Hashing;
 import com.irtimaled.bbor.client.interop.ClientInterop;
 import com.irtimaled.bbor.client.renderers.RenderHelper;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.nbt.NbtAccounter;
@@ -126,7 +126,7 @@ public class WorldSaveRow extends ControlListEntry implements Comparable<WorldSa
     }
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         String displayName = this.worldSummary.getLevelName();
         String details = this.worldSummary.getLevelId() + " (" + DATE_FORMAT.format(new Date(this.worldSummary.getLastPlayed())) + ")";
 

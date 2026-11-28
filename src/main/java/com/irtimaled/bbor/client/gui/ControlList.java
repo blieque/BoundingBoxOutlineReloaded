@@ -13,7 +13,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.resources.Identifier;
@@ -173,7 +173,7 @@ public class ControlList implements IControlSet {
         return true;
     }
 
-    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         this.amountScrolled = MathHelper.clamp(this.amountScrolled, 0.0D, this.getMaxScroll());
 
         int listTop = this.top + PADDING - (int) this.amountScrolled;
@@ -204,7 +204,7 @@ public class ControlList implements IControlSet {
         RenderHelper.disableBlend();
     }
 
-    private void drawEntries(GuiGraphics ctx, int mouseX, int mouseY, int top) {
+    private void drawEntries(GuiGraphicsExtractor ctx, int mouseX, int mouseY, int top) {
         for (ControlListEntry entry : this.entries) {
             if (!entry.isVisible()) continue;
 
@@ -222,7 +222,7 @@ public class ControlList implements IControlSet {
         }
     }
 
-    protected void drawEntry(GuiGraphics ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
+    protected void drawEntry(GuiGraphicsExtractor ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
         entry.render(ctx, mouseX, mouseY);
     }
 

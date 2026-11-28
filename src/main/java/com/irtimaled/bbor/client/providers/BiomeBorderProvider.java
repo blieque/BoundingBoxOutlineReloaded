@@ -42,11 +42,11 @@ public class BiomeBorderProvider implements IBoundingBoxProvider<BoundingBoxBiom
             final ClientLevel world = Minecraft.getInstance().level;
             ChunkPos pos = sectionPos.chunk();
 
-            if (!world.hasChunk(pos.x, pos.z) ||
-                    !world.hasChunk(pos.x - 1, pos.z) ||
-                    !world.hasChunk(pos.x + 1, pos.z) ||
-                    !world.hasChunk(pos.x, pos.z - 1) ||
-                    !world.hasChunk(pos.x, pos.z + 1)) {
+            if (!world.hasChunk(pos.x(), pos.z()) ||
+                    !world.hasChunk(pos.x() - 1, pos.z()) ||
+                    !world.hasChunk(pos.x() + 1, pos.z()) ||
+                    !world.hasChunk(pos.x(), pos.z() - 1) ||
+                    !world.hasChunk(pos.x(), pos.z() + 1)) {
                 continue;
             }
 

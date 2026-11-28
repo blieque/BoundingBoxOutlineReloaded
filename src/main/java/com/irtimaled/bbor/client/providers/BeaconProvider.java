@@ -31,7 +31,7 @@ public class BeaconProvider implements IBoundingBoxProvider<BoundingBoxBeacon> {
             updateOrCreateBeacon(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
+            boxes.remove(ChunkPos.pack(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -43,7 +43,7 @@ public class BeaconProvider implements IBoundingBoxProvider<BoundingBoxBeacon> {
     public static void updateOrCreateBeacon(BlockEntity blockEntity) {
         if (blockEntity instanceof BeaconBlockEntity beacon) {
             int levels = ((IBeaconBlockEntity) beacon).getLevel1();
-            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
+            final long key = ChunkPos.pack(blockEntity.getBlockPos());
             if (boxes.containsKey(key) && boxes.get(key).getLevel() == levels) return;
             Coords coords = new Coords(beacon.getBlockPos());
             boxes.put(key, BoundingBoxBeacon.from(coords, levels));

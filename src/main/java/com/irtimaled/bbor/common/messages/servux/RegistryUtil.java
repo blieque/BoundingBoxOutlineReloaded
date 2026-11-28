@@ -3,7 +3,7 @@ package com.irtimaled.bbor.common.messages.servux;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;

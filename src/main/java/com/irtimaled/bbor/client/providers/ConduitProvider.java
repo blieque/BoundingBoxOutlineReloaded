@@ -31,7 +31,7 @@ public class ConduitProvider implements IBoundingBoxProvider<BoundingBoxConduit>
             updateOrCreateConduit(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
+            boxes.remove(ChunkPos.pack(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -43,7 +43,7 @@ public class ConduitProvider implements IBoundingBoxProvider<BoundingBoxConduit>
     public static void updateOrCreateConduit(BlockEntity blockEntity) {
         if (blockEntity instanceof ConduitBlockEntity conduit) {
             int levels = ((IConduitBlockEntity) conduit).getEffectBlocks().size() / 7;
-            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
+            final long key = ChunkPos.pack(blockEntity.getBlockPos());
             if (boxes.containsKey(key) && boxes.get(key).getLevel() == levels) return;
             Coords coords = new Coords(conduit.getBlockPos());
             boxes.put(key, new BoundingBoxConduit(coords, levels));

@@ -2,7 +2,7 @@ package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.common.MathHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
@@ -32,7 +32,7 @@ abstract class AbstractSlider extends AbstractControl {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics ctx) {
+    protected void renderBackground(GuiGraphicsExtractor ctx) {
         ctx.blitSprite(RenderType::guiTextured, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
         ctx.blitSprite(RenderType::guiTextured, this.getHandleTexture(), this.getX() + (int) getProgressPercentage(), this.getY(), 8, this.getHeight());
     }

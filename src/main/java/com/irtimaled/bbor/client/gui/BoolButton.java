@@ -2,7 +2,7 @@ package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.client.config.ColorHelper;
 import com.irtimaled.bbor.client.config.ConfigManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public abstract class BoolButton extends AbstractButton {
     BoolButton(int width, String label, boolean enabled) {
@@ -16,7 +16,7 @@ public abstract class BoolButton extends AbstractButton {
     protected abstract boolean getValue();
 
     @Override
-    protected void renderBackground(GuiGraphics ctx) {
+    protected void renderBackground(GuiGraphicsExtractor ctx) {
         int left = this.getX() + 1;
         int top = this.getY() + 1;
         int right = left + this.width - 2;

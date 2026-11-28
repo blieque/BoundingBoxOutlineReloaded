@@ -4,7 +4,7 @@ import com.irtimaled.bbor.Versions;
 import com.irtimaled.bbor.client.interop.ClientInterop;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -45,12 +45,12 @@ public abstract class ListScreen extends Screen {
     protected abstract ControlList buildList(int top, int bottom);
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY, float unknown) {
-        render(ctx, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float unknown) {
+        extractRenderState(ctx, mouseX, mouseY);
     }
 
 
-    protected void render(GuiGraphics ctx, int mouseX, int mouseY) {
+    protected void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         RenderSystem.assertOnRenderThread();
         this.renderBackground(ctx, mouseX, mouseY, 0);
         this.controlList.render(ctx, mouseX, mouseY);

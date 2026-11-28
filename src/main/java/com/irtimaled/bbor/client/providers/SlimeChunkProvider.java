@@ -34,11 +34,11 @@ public class SlimeChunkProvider implements IBoundingBoxProvider<BoundingBoxSlime
 
     static {
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkLoadEvent.class, event -> {
-            chunks.put(ChunkPos.asLong(event.x(), event.z()), getSlimeChunkBox(event.x(), event.z()));
+            chunks.put(ChunkPos.pack(event.x(), event.z()), getSlimeChunkBox(event.x(), event.z()));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.ChunkUnloadEvent.class, event -> {
-            chunks.remove(ChunkPos.asLong(event.x(), event.z()));
+            chunks.remove(ChunkPos.pack(event.x(), event.z()));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {

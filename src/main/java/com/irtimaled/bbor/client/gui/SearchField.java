@@ -1,7 +1,7 @@
 package com.irtimaled.bbor.client.gui;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
@@ -22,8 +22,8 @@ public class SearchField extends EditBox implements IControl {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
-        this.render(ctx, mouseX, mouseY, 0f);
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
+        this.extractRenderState(ctx, mouseX, mouseY, 0f);
     }
 
     @Override

@@ -2,7 +2,7 @@ package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.client.renderers.RenderHelper;
 import com.irtimaled.bbor.client.renderers.Renderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class SelectableControlList extends ControlList {
     private final int listRight;
@@ -81,7 +81,7 @@ public class SelectableControlList extends ControlList {
 //    }
 
     @Override
-    protected void drawEntry(GuiGraphics ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
+    protected void drawEntry(GuiGraphicsExtractor ctx, int mouseX, int mouseY, int top, ControlListEntry entry, int height) {
         if (this.selectedElement == entry.index) {
             RenderHelper.disableTexture();
             int color = this.isFocused ? 255 : 128;

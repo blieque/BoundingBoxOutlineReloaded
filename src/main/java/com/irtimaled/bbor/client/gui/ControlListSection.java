@@ -3,7 +3,7 @@ package com.irtimaled.bbor.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ControlListSection extends ControlListEntry implements IControlSet {
     private static final int TITLE_HEIGHT = 16;
@@ -48,7 +48,7 @@ public class ControlListSection extends ControlListEntry implements IControlSet 
     }
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         int x = this.getX();
         int y = this.getY();
         int top = y;

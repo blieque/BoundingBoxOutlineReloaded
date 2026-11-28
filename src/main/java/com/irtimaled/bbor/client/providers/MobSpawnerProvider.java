@@ -30,7 +30,7 @@ public class MobSpawnerProvider implements IBoundingBoxProvider<BoundingBoxMobSp
             updateOrCreateMobSpawner(event.blockEntity());
         });
         EventBus.subscribe(ClientWorldUpdateTracker.BlockEntityRemoveEvent.class, event -> {
-            boxes.remove(ChunkPos.asLong(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
+            boxes.remove(ChunkPos.pack(SectionPos.blockToSectionCoord(event.x()), SectionPos.blockToSectionCoord(event.z())));
             updateCopy();
         });
         EventBus.subscribe(ClientWorldUpdateTracker.WorldResetEvent.class, event -> {
@@ -41,7 +41,7 @@ public class MobSpawnerProvider implements IBoundingBoxProvider<BoundingBoxMobSp
 
     public static void updateOrCreateMobSpawner(BlockEntity blockEntity) {
         if (blockEntity instanceof SpawnerBlockEntity mobSpawner) {
-            final long key = ChunkPos.asLong(blockEntity.getBlockPos());
+            final long key = ChunkPos.pack(blockEntity.getBlockPos());
             Coords coords = new Coords(mobSpawner.getBlockPos());
             boxes.put(key, BoundingBoxMobSpawner.from(coords));
             updateCopy();

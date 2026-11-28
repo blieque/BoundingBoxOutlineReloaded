@@ -7,7 +7,7 @@ import com.irtimaled.bbor.common.BoundingBoxCache;
 import com.irtimaled.bbor.common.BoundingBoxType;
 import com.irtimaled.bbor.common.StructureProcessor;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
@@ -61,7 +61,7 @@ public class SettingsScreen extends ListScreen {
                         width -> new BoolSettingButton(width, I18n.get("bbor.options.asyncBuilding"), ConfigManager.asyncBuilding),
                         width -> (new IntSettingSlider(width, 0, 2, "bbor.options.fastRender", ConfigManager.fastRender) {
                             @Override
-                            public void render(GuiGraphics ctx, int mouseX, int mouseY) {
+                            public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
                                 this.active = !ConfigManager.asyncBuilding.get();
                                 super.render(ctx, mouseX, mouseY);
                             }
@@ -123,7 +123,7 @@ public class SettingsScreen extends ListScreen {
                         Arrays.stream(BoundingBoxCache.Type.values())
                                 .map(type -> (CreateControl) (width -> new BoolSettingButton(width, I18n.get("bbor.render.received_types.%s".formatted(type.name().toLowerCase())), ConfigManager.receivedTypeShouldRender(type)) {
                                     @Override
-                                    public void render(GuiGraphics ctx, int mouseX, int mouseY) {
+                                    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
                                         this.active = !ConfigManager.autoSelectReceivedType.get();
                                         super.render(ctx, mouseX, mouseY);
                                     }

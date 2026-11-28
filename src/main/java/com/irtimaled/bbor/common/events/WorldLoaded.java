@@ -14,8 +14,8 @@ public class WorldLoaded {
         LevelData info = world.getLevelData();
         this.dimensionId = DimensionId.from(world.dimension());
         this.seed = world.getSeed();
-        this.spawnX = info.getSpawnPos().getX();
-        this.spawnZ = info.getSpawnPos().getZ();
+        this.spawnX = info.getRespawnData().globalPos().pos().getX();
+        this.spawnZ = info.getRespawnData().globalPos().pos().getZ();
     }
 
     public DimensionId getDimensionId() {

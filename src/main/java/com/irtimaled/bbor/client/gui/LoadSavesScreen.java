@@ -2,7 +2,7 @@ package com.irtimaled.bbor.client.gui;
 
 import com.irtimaled.bbor.client.interop.ClientInterop;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -42,7 +42,7 @@ public class LoadSavesScreen extends ListScreen {
     }
 
     @Override
-    public void render(GuiGraphics ctx, int mouseX, int mouseY, float unknown) {
+    public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float unknown) {
         ControlListEntry selectedEntry = getSelectedEntry();
         this.setCanExit(selectedEntry != null && selectedEntry.isVisible());
         super.render(ctx, mouseX, mouseY, unknown);
