@@ -18,7 +18,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -34,14 +34,14 @@ public class PacketSplitter {
     public static final int DEFAULT_MAX_RECEIVE_SIZE_C2S = 1048576;
     public static final int DEFAULT_MAX_RECEIVE_SIZE_S2C = 67108864;
 
-    private static final Map<Pair<PacketListener, ResourceLocation>, ReadingSession> readingSessions = new ConcurrentHashMap<>();
+    private static final Map<Pair<PacketListener, Identifier>, ReadingSession> readingSessions = new ConcurrentHashMap<>();
 
-    public static void send(ServerGamePacketListenerImpl networkHandler, ResourceLocation channel, FriendlyByteBuf packet) {
+    public static void send(ServerGamePacketListenerImpl networkHandler, Identifier channel, FriendlyByteBuf packet) {
         send(packet, MAX_PAYLOAD_PER_PACKET_S2C, buf -> networkHandler.send(new ClientboundCustomPayloadPacket(new BBORCustomPayload(channel, buf))));
     }
 
     @Environment(EnvType.CLIENT)
-    public static void send(ClientPacketListener networkHandler, ResourceLocation channel, FriendlyByteBuf packet) {
+    public static void send(ClientPacketListener networkHandler, Identifier channel, FriendlyByteBuf packet) {
         send(packet, MAX_PAYLOAD_PER_PACKET_C2S, buf -> networkHandler.send(new ServerboundCustomPayloadPacket(new BBORCustomPayload(channel, buf))));
     }
 
@@ -65,7 +65,7 @@ public class PacketSplitter {
 
     public static FriendlyByteBuf receive(ServerGamePacketListenerImpl networkHandler, ServerboundCustomPayloadPacket message, int maxLength) {
         if (message.payload() instanceof BBORCustomPayload payload) {
-            Pair<PacketListener, ResourceLocation> key = Pair.of(networkHandler, payload.id());
+            Pair<PacketListener, Identifier> key = Pair.of(networkHandler, payload.id());
             return readingSessions.computeIfAbsent(key, ReadingSession::new).receive(payload.byteBuf(), maxLength);
         }
         return null;
@@ -77,18 +77,18 @@ public class PacketSplitter {
 
     public static FriendlyByteBuf receive(ClientGamePacketListener networkHandler, CustomPacketPayload message, int maxLength) {
         if (message instanceof BBORCustomPayload payload) {
-            Pair<PacketListener, ResourceLocation> key = Pair.of(networkHandler, payload.id());
+            Pair<PacketListener, Identifier> key = Pair.of(networkHandler, payload.id());
             return readingSessions.computeIfAbsent(key, ReadingSession::new).receive(payload.byteBuf(), maxLength);
         }
         return null;
     }
 
     private static class ReadingSession {
-        private final Pair<PacketListener, ResourceLocation> key;
+        private final Pair<PacketListener, Identifier> key;
         private int expectedSize = -1;
         private FriendlyByteBuf received;
 
-        private ReadingSession(Pair<PacketListener, ResourceLocation> key) {
+        private ReadingSession(Pair<PacketListener, Identifier> key) {
             this.key = key;
         }
 

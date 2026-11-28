@@ -2,11 +2,11 @@ package com.irtimaled.bbor.common;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record BBORCustomPayload(FriendlyByteBuf byteBuf, ResourceLocation id) implements CustomPacketPayload {
+public record BBORCustomPayload(FriendlyByteBuf byteBuf, Identifier id) implements CustomPacketPayload {
 
-    public BBORCustomPayload(ResourceLocation identifier, FriendlyByteBuf buf) {
+    public BBORCustomPayload(Identifier identifier, FriendlyByteBuf buf) {
         this(new FriendlyByteBuf(buf.readBytes(buf.readableBytes())), identifier);
     }
 

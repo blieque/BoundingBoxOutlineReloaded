@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -75,10 +75,10 @@ public class SpawnableBlocksHelper {
                 }
                 return false;
             });
-            final ResourceLocation id = biomeRegistryEntry.unwrapKey().get().location();
+            final Identifier id = biomeRegistryEntry.unwrapKey().get().location();
             return spawnBlockState.isValidSpawn(world, pos.below(), isNether ? EntityType.ZOMBIFIED_PIGLIN : EntityType.ZOMBIE) &&
-                    (id == null || !id.equals(ResourceLocation.withDefaultNamespace("mushroom_fields")) &&
-                            !id.equals(ResourceLocation.withDefaultNamespace("deep_dark")));
+                    (id == null || !id.equals(Identifier.withDefaultNamespace("mushroom_fields")) &&
+                            !id.equals(Identifier.withDefaultNamespace("deep_dark")));
         }
         return false;
     }

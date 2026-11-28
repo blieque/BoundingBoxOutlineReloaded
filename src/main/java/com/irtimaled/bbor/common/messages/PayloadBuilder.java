@@ -11,24 +11,24 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class PayloadBuilder {
-    private static final Map<String, ResourceLocation> packetNames = new ConcurrentHashMap<>();
+    private static final Map<String, Identifier> packetNames = new ConcurrentHashMap<>();
 
     public static PayloadBuilder clientBound(String name) {
-        return new PayloadBuilder(packetNames.computeIfAbsent(name, ResourceLocation::tryParse), ((identifier, byteBuf) -> new ClientboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
+        return new PayloadBuilder(packetNames.computeIfAbsent(name, Identifier::tryParse), ((identifier, byteBuf) -> new ClientboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
     }
 
     public static PayloadBuilder serverBound(String name) {
-        return new PayloadBuilder(packetNames.computeIfAbsent(name, ResourceLocation::tryParse), ((identifier, byteBuf) -> new ServerboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
+        return new PayloadBuilder(packetNames.computeIfAbsent(name, Identifier::tryParse), ((identifier, byteBuf) -> new ServerboundCustomPayloadPacket(new BBORCustomPayload(byteBuf, identifier))));
     }
 
-    private final ResourceLocation name;
-    private final BiFunction<ResourceLocation, FriendlyByteBuf, Packet<?>> packetBuilder;
+    private final Identifier name;
+    private final BiFunction<Identifier, FriendlyByteBuf, Packet<?>> packetBuilder;
     private final FriendlyByteBuf buffer;
 
-    private PayloadBuilder(ResourceLocation name, BiFunction<ResourceLocation, FriendlyByteBuf, Packet<?>> packetBuilder) {
+    private PayloadBuilder(Identifier name, BiFunction<Identifier, FriendlyByteBuf, Packet<?>> packetBuilder) {
         this.name = name;
         this.buffer = new FriendlyByteBuf(Unpooled.buffer());
         this.packetBuilder = packetBuilder;
@@ -73,7 +73,7 @@ public class PayloadBuilder {
     }
 
     public PayloadBuilder writeDimensionId(DimensionId dimensionId) {
-        buffer.writeResourceLocation(dimensionId.getValue());
+        buffer.writeIdentifier(dimensionId.getValue());
         packet = null;
         return this;
     }

@@ -52,7 +52,7 @@ public class PayloadReader {
     }
 
     public DimensionId readDimensionId() {
-        return DimensionId.from(buffer.readResourceLocation());
+        return DimensionId.from(buffer.readIdentifier());
     }
 
     public String readString() {

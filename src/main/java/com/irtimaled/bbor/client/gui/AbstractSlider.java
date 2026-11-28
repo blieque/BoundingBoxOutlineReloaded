@@ -5,13 +5,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 abstract class AbstractSlider extends AbstractControl {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider");
-    private static final ResourceLocation HIGHLIGHTED_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
-    private static final ResourceLocation HANDLE_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
-    private static final ResourceLocation HANDLE_HIGHLIGHTED_TEXTURE = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
+    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("widget/slider");
+    private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("widget/slider_highlighted");
+    private static final Identifier HANDLE_TEXTURE = Identifier.withDefaultNamespace("widget/slider_handle");
+    private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("widget/slider_handle_highlighted");
 
     private final int optionCount;
     private final int total;
@@ -23,11 +23,11 @@ abstract class AbstractSlider extends AbstractControl {
         total = this.width - 8;
     }
 
-    private ResourceLocation getTexture() {
+    private Identifier getTexture() {
         return this.isFocused() ? HIGHLIGHTED_TEXTURE : TEXTURE;
     }
 
-    private ResourceLocation getHandleTexture() {
+    private Identifier getHandleTexture() {
         return !this.isHovered ? HANDLE_TEXTURE : HANDLE_HIGHLIGHTED_TEXTURE;
     }
 

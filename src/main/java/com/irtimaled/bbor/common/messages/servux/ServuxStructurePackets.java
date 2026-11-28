@@ -29,13 +29,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class ServuxStructurePackets {
 
-    public static final ResourceLocation CHANNEL = ResourceLocation.tryParse("servux:structures");
+    public static final Identifier CHANNEL = Identifier.tryParse("servux:structures");
 
     public static final int PROTOCOL_VERSION = 1;
     public static final int PACKET_S2C_METADATA = 1;
@@ -105,12 +105,12 @@ public class ServuxStructurePackets {
         try {
             final Optional<Registry<Structure>> networkStructures = world.registryAccess().lookup(Registries.STRUCTURE);
             if (networkStructures.isPresent()) {
-                structure = networkStructures.get().getValue(ResourceLocation.tryParse(structureId));
+                structure = networkStructures.get().getValue(Identifier.tryParse(structureId));
             }
             if (structure == null) {
                 final Optional<? extends Registry<Structure>> dynamicStructures = RegistryUtil.REGISTRY_MANAGER.lookup(Registries.STRUCTURE);
                 if (dynamicStructures.isPresent()) {
-                    structure = dynamicStructures.get().getValue(ResourceLocation.tryParse(structureId));
+                    structure = dynamicStructures.get().getValue(Identifier.tryParse(structureId));
                 }
             }
         } catch (Throwable t) {

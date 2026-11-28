@@ -26,7 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -71,7 +71,7 @@ public class CommonInterop {
     public static void loadStructuresFromRegistry(Registry<Structure> structureFeatureRegistry) {
         System.out.println("BBOR: Registring structures: " + Arrays.toString(structureFeatureRegistry.entrySet().stream().map(entry -> entry.getKey().location().toString()).distinct().toArray(String[]::new)));
         for (var entry : structureFeatureRegistry.entrySet()) {
-            final ResourceLocation value = entry.getKey().location();
+            final Identifier value = entry.getKey().location();
             final BoundingBoxType boundingBoxType = BoundingBoxType.register("structure:" + value);
             StructureProcessor.registerSupportedStructure(boundingBoxType);
             BoundingBoxTypeHelper.registerType(boundingBoxType, ConfigManager.structureShouldRender(value.toString()), ConfigManager.structureColor(value.toString()));
@@ -82,7 +82,7 @@ public class CommonInterop {
         final List<Holder.Reference<Structure>> references = VanillaRegistries.createLookup().lookupOrThrow(Registries.STRUCTURE).listElements().toList();
         System.out.println("BBOR: Registring structures: " + Arrays.toString(references.stream().map(entry -> entry.unwrapKey().get().location().toString()).distinct().toArray(String[]::new)));
         for (var entry : references) {
-            final ResourceLocation value = entry.unwrapKey().get().location();
+            final Identifier value = entry.unwrapKey().get().location();
             final BoundingBoxType boundingBoxType = BoundingBoxType.register("structure:" + value);
             StructureProcessor.registerSupportedStructure(boundingBoxType);
             BoundingBoxTypeHelper.registerType(boundingBoxType, ConfigManager.structureShouldRender(value.toString()), ConfigManager.structureColor(value.toString()));

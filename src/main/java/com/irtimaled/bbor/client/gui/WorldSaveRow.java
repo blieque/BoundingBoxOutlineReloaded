@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -30,13 +30,13 @@ import java.util.function.Consumer;
 public class WorldSaveRow extends ControlListEntry implements Comparable<WorldSaveRow> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
-    private static final ResourceLocation ICON_MISSING = ResourceLocation.withDefaultNamespace("textures/misc/unknown_server.png");
+    private static final Identifier ICON_MISSING = Identifier.withDefaultNamespace("textures/misc/unknown_server.png");
     private static final int ICON_SIZE = 20;
     private final Minecraft client;
     private final LevelSummary worldSummary;
     private final LevelStorageSource saveLoader;
     private final Consumer<ControlListEntry> setSelectedEntry;
-    private final ResourceLocation iconLocation;
+    private final Identifier iconLocation;
     private final DynamicTexture icon;
 
     private File iconFile;
@@ -49,7 +49,7 @@ public class WorldSaveRow extends ControlListEntry implements Comparable<WorldSa
         this.saveLoader = saveLoader;
         this.setSelectedEntry = setSelectedEntry;
         this.client = Minecraft.getInstance();
-        this.iconLocation = ResourceLocation.withDefaultNamespace("worlds/" + Hashing.sha1().hashUnencodedChars(worldSummary.getLevelId()) + "/icon");
+        this.iconLocation = Identifier.withDefaultNamespace("worlds/" + Hashing.sha1().hashUnencodedChars(worldSummary.getLevelId()) + "/icon");
         this.iconFile = worldSummary.getIcon().toFile();
         if (!this.iconFile.isFile()) {
             this.iconFile = null;
