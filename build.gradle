@@ -1,100 +1,106 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        gradlePluginPortal()
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-    }
-    dependencies {
-        classpath "net.fabricmc:fabric-loom:${project.loom_version}"
-    }
+plugins {
+  id 'net.fabricmc.fabric-loom' version "${loom_version}"
+  // id 'maven-publish'
+  id 'java'
+  // id 'idea'
 }
 
-apply plugin: 'net.fabricmc.fabric-loom-remap'
-apply plugin: 'java'
-apply plugin: 'idea'
-
-group = 'com.irtimaled'
+group = project.group
 version = project.buildVersion + '-' + project.minecraft_version
-base {
-    archivesName = 'BBOutlineReloaded'
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-tasks.withType(JavaCompile).configureEach {
-    // Ensure that the encoding is set to UTF-8, no matter what the system
-    // default is. This fixes some edge cases with special characters not
-    // displaying correctly.
-    // See http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-    // If Javadoc is generated, this must be specified in that task, too.
-    it.options.encoding = "UTF-8"
-
-    it.options.release = 21
-}
 
 repositories {
-    maven {
-        name = 'TerraformersMC'
-        url = 'https://maven.terraformersmc.com/'
-    }
-}
-
-dependencies {
-    // To change versions, see the gradle.properties file.
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    include modImplementation(fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version))
-    include modImplementation(fabricApi.module("fabric-key-binding-api-v1", project.fabric_api_version))
-
-    modCompileOnly ("com.terraformersmc:modmenu:${project.modmenu_version}") {
-        transitive = false
-    }
+  maven {
+    name = 'TerraformersMC'
+    url = 'https://maven.terraformersmc.com/'
+  }
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/bbor.classtweaker")
+  accessWidenerPath = file("src/main/resources/bbor.classtweaker")
+}
+
+dependencies {
+  // To change the versions see the gradle.properties file
+  minecraft "com.mojang:minecraft:${project.minecraft_version}"
+  implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+  // Fabric API. This is technically optional, but you probably want it anyway.
+  implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+  implementation fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version)
+  // implementation(fabricApi.module("fabric-key-binding-api-v1", project.fabric_api_version))
+
+  compileOnly ("com.terraformersmc:modmenu:${project.modmenu_version}") {
+    transitive = false
+  }
 }
 
 processResources {
-    filesMatching('fabric.mod.json') {
-        expand version: project.version
-    }
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+  // Ensure that the encoding is set to UTF-8, no matter what the system
+  // default is. This fixes some edge cases with special characters not
+  // displaying correctly.
+  // See http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
+  // If Javadoc is generated, this must be specified in that task, too.
+  it.options.encoding = "UTF-8"
+
+  it.options.release = 25
 }
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-    withSourcesJar()
+  withSourcesJar()
+
+  sourceCompatibility = JavaVersion.VERSION_25
+  targetCompatibility = JavaVersion.VERSION_25
+
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(25)
+  }
 }
 
 jar {
-    manifest {
-        attributes([
-            "Main-Class": "com.irtimaled.bbor.Main",
-            "Specification-Title": "bbor",
-            "Specification-Vendor": "Irtimaled",
-            "Specification-Version": "1", // We are version 1 of ourselves
-            "Implementation-Title": project.name,
-            "Implementation-Version": "${version}",
-            "Implementation-Vendor": "Irtimaled",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-        ])
-    }
+  manifest {
+    attributes([
+      "Main-Class": "${project.group}.${project.name}.Main",
+      "Specification-Title": project.name,
+      "Specification-Vendor": "Irtimaled",
+      "Specification-Version": "1", // We are version 1 of ourselves
+      "Implementation-Title": project.name,
+      "Implementation-Version": "${version}",
+      "Implementation-Vendor": "Irtimaled",
+      "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+    ])
+  }
 }
 
-afterEvaluate {
-    remapJar.archiveClassifier = 'fabric'
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
 
-    migrateMappings.configure {
-        outputDir = project.file("src/main/java")
-    }
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
 }
+
+// 	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+// publishing {
+// 	publications {
+// 		create("mavenJava", MavenPublication) {
+// 			from components.java
+// 		}
+// 	}
+//
+// 	repositories {
+// 		// Add repositories to publish to here.
+// 		// Notice: This block does NOT have the same function as the block in the top level.
+// 		// The repositories here will be used for publishing your artifact, not for
+// 		// retrieving dependencies.
+// 	}
+// }
