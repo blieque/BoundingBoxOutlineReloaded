@@ -20,6 +20,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -104,7 +105,7 @@ public class ClientInterop {
         });
     }
 
-    public static void registerClientCommands(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
+    public static void registerClientCommands(CommandDispatcher<ClientSuggestionProvider> commandDispatcher) {
         SeedCommand.register(commandDispatcher);
         SpawningSphereCommand.register(commandDispatcher);
         CustomCommand.register(commandDispatcher);

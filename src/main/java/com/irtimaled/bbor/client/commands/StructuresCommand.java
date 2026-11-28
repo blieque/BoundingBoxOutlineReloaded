@@ -4,14 +4,15 @@ import com.irtimaled.bbor.client.gui.LoadSavesScreen;
 import com.irtimaled.bbor.client.interop.ClientInterop;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 
 public class StructuresCommand {
     private static final String COMMAND = "bbor:structures";
     private static final String LOAD = "load";
 
-    public static void register(CommandDispatcher<SharedSuggestionProvider> commandDispatcher) {
+    public static void register(CommandDispatcher<ClientSuggestionProvider> commandDispatcher) {
         LiteralArgumentBuilder command = Commands.literal(COMMAND)
                 .then(Commands.literal(LOAD)
                         .executes(context -> {
